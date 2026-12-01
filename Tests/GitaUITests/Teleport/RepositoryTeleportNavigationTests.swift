@@ -45,7 +45,7 @@ struct RepositoryTeleportNavigationTests {
         let controller = fixture.controller
         let model = fixture.model
         model.section = .changes
-        let changes = try #require(model.snapshot?.changes.filter(\.isUnstaged))
+        let changes = try #require(model.snapshot).changes.filter(\.isUnstaged)
         try #require(changes.count == 2)
         controller.chooseChange(changes[0], staged: false)
         let facade = controller.quickLookFacade
