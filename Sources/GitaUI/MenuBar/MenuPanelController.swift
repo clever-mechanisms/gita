@@ -8,7 +8,7 @@ import GitaCore
 final class MenuPanelController: NSViewController {
     private let actions: MenuPanelActions
     private let teleport: TeleportFacade?
-    private let triageStack = Deck.vstack([], spacing: 6)
+    private let triageStack = Deck.vstack([], spacing: PanelCard.attentionGap)
     private lazy var triageHeight = triageStack.heightAnchor.constraint(equalToConstant: 0)
     private(set) var page = PanelPage.inbox
     private(set) var state = MenuPanelState()
@@ -56,7 +56,8 @@ final class MenuPanelController: NSViewController {
         root.setAccessibilityIdentifier("panel")
         view = root
         let header = makeHeader()
-        triageStack.edgeInsets = NSEdgeInsets(top: 2, left: 10, bottom: 4, right: 10)
+        triageStack.edgeInsets = NSEdgeInsets(
+            top: 0, left: PanelCard.margin, bottom: PanelCard.attentionGap, right: PanelCard.margin)
         triageStack.isHidden = true
         configureList()
         configureProblem()
@@ -192,8 +193,9 @@ final class MenuPanelController: NSViewController {
 
     private func rebuild() {
         let now = Date()
-        list.set(PanelRowBuilder(state: state, expanded: expanded, now: now).rows(page), width: Theme.panelWidth)
-        rebuildTriage()
+        let triaged = rebuildTriage()
+        let builder = PanelRowBuilder(state: state, expanded: expanded, now: now, triagedAttentionIDs: triaged)
+        list.set(builder.rows(page), width: Theme.panelWidth)
         caption.attributedStringValue = Self.caption(page, needing: state.attention.count)
         backButton.isHidden = page == .inbox
         activityButton.isHidden = page == .activity
@@ -247,7 +249,7 @@ final class MenuPanelController: NSViewController {
         let visible = screen?.visibleFrame.height ?? 800
         let fixed = Self.headerHeight + triageHeight.constant + problemHeight.constant + Self.footerHeight
         let maximum = max(160, min(620, visible - 24 - fixed))
-        listHeight.constant = min(maximum, max(44, list.contentHeight + Self.listBottom))
+        listHeight.constant = list.rows.isEmpty ? 0 : min(maximum, max(44, list.contentHeight + Self.listBottom))
         let size = NSSize(width: Theme.panelWidth, height: fixed + listHeight.constant)
         preferredContentSize = size
         if view.frame.size != size {
@@ -256,7 +258,7 @@ final class MenuPanelController: NSViewController {
         }
     }
 
-    private func rebuildTriage() {
+    private func rebuildTriage() -> Set<String> {
         for view in triageStack.arrangedSubviews {
             triageStack.removeArrangedSubview(view)
             view.removeFromSuperview()
@@ -264,25 +266,31 @@ final class MenuPanelController: NSViewController {
         guard page == .inbox, let teleport else {
             triageStack.isHidden = true
             triageHeight.constant = 0
-            return
+            triageHeight.isActive = true
+            return []
         }
         let items = Array(MenuBarTriageMapper.items(from: state).prefix(4))
         teleport.retainTriageItems(Set(items.map(\.id)))
         guard !items.isEmpty else {
             triageStack.isHidden = true
             triageHeight.constant = 0
-            return
+            triageHeight.isActive = true
+            return []
         }
         for item in items {
             let row = teleport.makeTriageRowView(for: item) { [weak self] target in
                 self?.perform(.reveal(target.sessionID))
             }.view
             triageStack.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: triageStack.widthAnchor, constant: -20).isActive = true
+            row.widthAnchor.constraint(equalTo: triageStack.widthAnchor, constant: -2 * PanelCard.margin).isActive =
+                true
         }
         triageStack.isHidden = false
+        triageHeight.isActive = false
         triageStack.layoutSubtreeIfNeeded()
-        triageHeight.constant = min(220, max(44, triageStack.fittingSize.height))
+        triageHeight.constant = ceil(triageStack.fittingSize.height)
+        triageHeight.isActive = true
+        return Set(items.compactMap(MenuBarTriageMapper.attentionID))
     }
 
     // MARK: Actions

@@ -37,8 +37,13 @@ final class MenuBarTriagePresenter {
             guard !Task.isCancelled, let self else { return }
             switch result {
             case .success(let message):
-                self.state = .succeeded(message)
-                if case .jumpToAgentTerminal(let target) = item.kind { self.onJumpToTerminal?(target) }
+                if case .jumpToAgentTerminal(let target) = item.kind {
+                    TeleportControls.announce(message)
+                    self.state = .idle
+                    self.onJumpToTerminal?(target)
+                } else {
+                    self.state = .succeeded(message)
+                }
             case .failure(let error): self.state = .failed(error.message)
             }
         }

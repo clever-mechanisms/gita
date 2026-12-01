@@ -104,17 +104,59 @@ struct MenuBarTriageRowTests {
         #expect(facade.makeTriageRowView(for: updated).presenter !== replaced.presenter)
     }
 
-    @Test func terminalJumpUsesSelectedSession() async throws {
+    @Test func terminalJumpUsesSelectedSessionAndRemainsRepeatable() async throws {
         UITestSupport.bootstrap()
         let target = AgentTerminalJumpTarget(
             workspaceID: "w", repoPath: URL(filePath: "/tmp"), sessionID: "42", agentName: "Agent")
         let item = TriageItem(
-            id: "term", title: "Input needed", subtitle: "Active", contextBadge: "App", signalState: .pending,
+            id: "term", title: "Input needed", subtitle: "", contextBadge: "App", signalState: .pending,
             kind: .jumpToAgentTerminal(target))
-        var jumped: AgentTerminalJumpTarget?
-        let row = TeleportFacade().makeTriageRowView(for: item) { jumped = $0 }
+        var jumps: [AgentTerminalJumpTarget] = []
+        let row = TeleportFacade().makeTriageRowView(for: item) { jumps.append($0) }
         row.presenter.triggerPrimaryAction()
-        try await TeleportTestSupport.until { jumped != nil }
-        #expect(jumped == target && !item.requiresConfirmation)
+        try await TeleportTestSupport.until { jumps.count == 1 }
+        #expect(jumps == [target] && !item.requiresConfirmation && row.presenter.state == .idle)
+        row.presenter.triggerPrimaryAction()
+        try await TeleportTestSupport.until { jumps.count == 2 }
+        #expect(jumps == [target, target] && row.presenter.state == .idle)
+    }
+
+    @Test func layoutSeparatesTitleAndSubtitleAndFormatsSubtitleText() throws {
+        UITestSupport.bootstrap()
+        let target = AgentTerminalJumpTarget(
+            workspaceID: "w", repoPath: URL(filePath: "/tmp/demo"), sessionID: "42", agentName: "Antigravity")
+        let kind = TriageActionKind.jumpToAgentTerminal(target)
+        func makeItem(_ badge: String, _ sub: String) -> TriageItem {
+            TriageItem(
+                id: "term", title: "Antigravity is waiting", subtitle: sub, contextBadge: badge,
+                signalState: .pending, kind: kind)
+        }
+        #expect(MenuBarTriageRowView.subtitleText(for: makeItem("", "Only sub")) == "Only sub")
+        #expect(MenuBarTriageRowView.subtitleText(for: makeItem("demo", "")) == "demo")
+        #expect(MenuBarTriageRowView.subtitleText(for: makeItem("demo", "demo")) == "demo")
+        #expect(
+            MenuBarTriageRowView.subtitleText(for: makeItem("demo", "demo · Fix")) == "demo · Fix")
+        #expect(MenuBarTriageRowView.subtitleText(for: makeItem("demo", "Fix")) == "demo · Fix")
+
+        let row = TeleportFacade().makeTriageRowView(for: makeItem("demo", "")).view
+        let host = NSViewController()
+        host.view = row
+        let window = UITestSupport.host(host, size: NSSize(width: 380, height: PanelCard.attentionHeight))
+        defer { window.close() }
+        row.layoutSubtreeIfNeeded()
+        #expect(row.fittingSize.height >= PanelCard.attentionHeight)
+        let labels = Self.labels(in: row)
+        let title = try #require(labels.first { $0.stringValue == "Antigravity is waiting" })
+        let detail = try #require(labels.first { $0.stringValue == "demo" })
+        let titleRect = title.convert(title.bounds, to: row)
+        let detailRect = detail.convert(detail.bounds, to: row)
+        #expect(!titleRect.intersects(detailRect))
+    }
+
+    private static func labels(in view: NSView) -> [NSTextField] {
+        var found: [NSTextField] = []
+        if let label = view as? NSTextField { found.append(label) }
+        for child in view.subviews { found.append(contentsOf: labels(in: child)) }
+        return found
     }
 }

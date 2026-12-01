@@ -9,7 +9,7 @@ extension PanelRowBuilder {
             let calm = PanelRow.Lead.symbol("checkmark.circle", .tertiary)
             return [PanelRow(id: "calm", kind: .message, lead: calm, title: title, label: title)]
         }
-        return state.attention.map(attentionRow)
+        return state.attention.filter { !triagedAttentionIDs.contains($0.id) }.map(attentionRow)
     }
 
     private func attentionRow(_ item: PanelAttention.Item) -> PanelRow {

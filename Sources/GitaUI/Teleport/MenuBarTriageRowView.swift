@@ -17,8 +17,10 @@ final class MenuBarTriageRowView: NSView {
         setAccessibilityLabel(presenter.item.title)
         setAccessibilityIdentifier("teleport.triage.row")
         Deck.pin(surface, in: self)
+        surface.borderColor = nil
+        surface.heightAnchor.constraint(greaterThanOrEqualToConstant: PanelCard.attentionHeight).isActive = true
         let pad = PanelCard.padding
-        Deck.pin(stack, in: surface, insets: .init(top: pad, left: pad, bottom: pad, right: pad))
+        Deck.pin(stack, in: surface, insets: .init(top: 8, left: pad, bottom: 8, right: pad))
         presenter.row = self
         display(presenter.state)
     }
@@ -33,28 +35,53 @@ final class MenuBarTriageRowView: NSView {
         }
     }
 
+    static func subtitleText(for item: TriageItem) -> String {
+        let badge = item.contextBadge.trimmingCharacters(in: .whitespacesAndNewlines)
+        let sub = item.subtitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        if badge.isEmpty { return sub }
+        if sub.isEmpty || sub == badge { return badge }
+        if sub.hasPrefix(badge + " · ") { return sub }
+        return String(localized: "\(badge) · \(sub)")
+    }
+
+    private var leadAppearance: (symbol: String, color: NSColor) {
+        switch presenter.item.kind {
+        case .jumpToAgentTerminal: ("bubble.left.fill", Theme.needsInputText)
+        case .approvePullRequest: ("eye", Theme.needsInputText)
+        default: (Style.stateSymbol(presenter.item.signalState), PanelColor.of(presenter.item.signalState).color)
+        }
+    }
+
     func display(_ state: TriageActionState) {
         delay?.cancel()
         confirmButton = nil
         TeleportControls.clear(stack)
         let item = presenter.item
-        let color = PanelColor.of(item.signalState).color
+        let (symbol, color) = leadAppearance
         let disc = FillView(color: color.withAlphaComponent(0.2))
         let side = PanelRowView.discSide
         disc.cornerRadius = side / 2
-        let icon = TeleportControls.icon(Style.stateSymbol(item.signalState), size: 16, color: color)
+        let icon = TeleportControls.icon(symbol, size: 16, color: color)
         Deck.pin(icon, in: disc, insets: .init(top: 5, left: 5, bottom: 5, right: 5))
         NSLayoutConstraint.activate([
             disc.widthAnchor.constraint(equalToConstant: side), disc.heightAnchor.constraint(equalToConstant: side),
         ])
         stack.addArrangedSubview(disc)
-        let title = Deck.label(item.title, font: Theme.bodyEmphasis)
+        let title = Deck.label(item.title, font: Theme.title)
         title.toolTip = item.title
-        let subtitle =
-            item.contextBadge.isEmpty ? item.subtitle : String(localized: "\(item.contextBadge) · \(item.subtitle)")
-        let detail = Deck.caption(subtitle)
-        detail.toolTip = subtitle
-        let text = Deck.vstack([title, detail])
+        title.setContentCompressionResistancePriority(.required, for: .vertical)
+        title.setContentHuggingPriority(.required, for: .vertical)
+        let subtitle = Self.subtitleText(for: item)
+        var lines: [NSView] = [title]
+        if !subtitle.isEmpty {
+            let detail = Deck.caption(subtitle)
+            detail.toolTip = subtitle
+            detail.setContentCompressionResistancePriority(.required, for: .vertical)
+            detail.setContentHuggingPriority(.required, for: .vertical)
+            lines.append(detail)
+        }
+        let text = Deck.vstack(lines, spacing: 2)
+        text.setContentCompressionResistancePriority(.required, for: .vertical)
         stack.addArrangedSubview(text)
         stack.addArrangedSubview(Deck.spacer())
         controls(state)
@@ -65,13 +92,19 @@ final class MenuBarTriageRowView: NSView {
         switch state {
         case .idle:
             let terminal = if case .jumpToAgentTerminal = presenter.item.kind { true } else { false }
-            button(verb, symbol, terminal ? .accent : .quiet, "primary") { [weak presenter] in
+            let primary = button(verb, symbol, terminal ? .tinted : .quiet, "primary") { [weak presenter] in
                 presenter?.triggerPrimaryAction()
+            }
+            if terminal {
+                primary.tintFill = Theme.needsInput
+                primary.tintBorder = Theme.needsInput
             }
             setAccessibilityValue(verb)
         case .confirming:
             let question = confirmationQuestion
-            stack.addArrangedSubview(Deck.caption(question))
+            let caption = Deck.caption(question)
+            caption.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
+            stack.addArrangedSubview(caption)
             button(String(localized: "Cancel"), nil, .hover, "cancel") { [weak presenter] in
                 presenter?.cancelConfirmation()
             }

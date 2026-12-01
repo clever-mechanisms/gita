@@ -7,6 +7,7 @@ struct PanelRowBuilder {
     let state: MenuPanelState
     let expanded: Set<String>
     let now: Date
+    var triagedAttentionIDs: Set<String> = []
 
     func rows(_ page: PanelPage) -> [PanelRow] {
         switch page {

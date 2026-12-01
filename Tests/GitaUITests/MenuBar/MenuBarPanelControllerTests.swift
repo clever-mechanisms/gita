@@ -401,6 +401,56 @@ import Testing
         card.mouseExited(with: event)
     }
 
+    @Test func teleportTriageDeduplicatesAttentionAndMeasuresWithoutOverlap() async throws {
+        let recorder = Recorder()
+        let facade = TeleportFacade()
+        let controller = MenuPanelController(actions: recorder.actions, teleport: facade)
+        let window = UITestSupport.host(controller, size: NSSize(width: Theme.panelWidth, height: 400))
+        defer { window.close() }
+
+        var mixed = state()
+        mixed.attention.append(.init(id: "conflicts:app", kind: .conflicts, repository: MF.repository, detail: "app"))
+        controller.update(mixed)
+        controller.view.layoutSubtreeIfNeeded()
+        #expect(controller.caption.stringValue == "NEEDS YOU  3")
+        #expect(!controller.list.rows.map(\.id).contains("attention:agent:n"))
+        #expect(!controller.list.rows.map(\.id).contains("attention:checks:app"))
+        #expect(controller.list.rows.map(\.id).contains("attention:conflicts:app"))
+
+        let rows = Self.triageRows(in: controller.view)
+        #expect(rows.count == 2)
+        for row in rows { #expect(row.frame.height >= PanelCard.attentionHeight) }
+        let primary = try #require(
+            TeleportTestSupport.child("teleport.triage.primary", in: rows[0]) as? PartsButton)
+        #expect(primary.accessibilityPerformPress())
+        try await TeleportTestSupport.until { recorder.calls == ["reveal:n"] }
+
+        // Only one waiting agent and nothing else: no duplicate card, no "calm" placeholder.
+        let single = MenuPanelState(
+            attention: [
+                .init(
+                    id: "agent:n", kind: .agentWaiting(tool: .claudeCode, session: "n"),
+                    repository: MF.repository, detail: "app", date: MF.now)
+            ],
+            sessions: [MF.Session(id: "n", state: .needsInput).make()])
+        controller.update(single)
+        controller.view.layoutSubtreeIfNeeded()
+        #expect(controller.list.rows.isEmpty)
+        #expect(Self.triageRows(in: controller.view).count == 1)
+
+        controller.show(.activity)
+        #expect(Self.triageRows(in: controller.view).isEmpty)
+        controller.show(.inbox)
+        #expect(Self.triageRows(in: controller.view).count == 1)
+    }
+
+    private static func triageRows(in view: NSView) -> [MenuBarTriageRowView] {
+        var found: [MenuBarTriageRowView] = []
+        if let row = view as? MenuBarTriageRowView { found.append(row) }
+        for child in view.subviews { found.append(contentsOf: triageRows(in: child)) }
+        return found
+    }
+
     static func mouse(_ type: NSEvent.EventType, at point: NSPoint, in window: NSWindow) -> NSEvent {
         NSEvent.mouseEvent(
             with: type, location: point, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
