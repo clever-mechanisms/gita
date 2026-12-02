@@ -14,7 +14,7 @@ enum LoginItem {
     static func isInstalledCopy(bundleURL: URL, bundleIdentifier: String?) -> Bool {
         let path = bundleURL.standardizedFileURL.resolvingSymlinksInPath().path
         let folder = URL(fileURLWithPath: path).deletingLastPathComponent().path
-        return bundleIdentifier == AppEnvironment.defaultBundleIdentifier && path.hasSuffix(".app")
+        return bundleIdentifier == AppIdentity.defaultBundleIdentifier && path.hasSuffix(".app")
             && (folder == "/Applications" || folder.hasSuffix("/Applications")) && !path.contains("/AppTranslocation/")
     }
     static var isInstalledCopy: Bool {
@@ -56,11 +56,11 @@ enum LoginItem {
 
     /// Whether the main window may offer Open at Login now: once, to an interactive release launch that is not
     /// registered yet.
-    static func shouldOffer(environment: AppEnvironment) -> Bool {
+    static func shouldOffer(arguments: [String], isDevelopment: Bool, defaults: UserDefaults) -> Bool {
         offerAllowed(
-            arguments: environment.arguments, isDevelopment: environment.isDevelopment,
+            arguments: arguments, isDevelopment: isDevelopment,
             buildConfiguration: Bundle.main.object(forInfoDictionaryKey: "GitaBuildConfiguration") as? String,
-            answered: Preference.loginItemOfferAnswered.bool(environment.defaults))
+            answered: Preference.loginItemOfferAnswered.bool(defaults))
             && !wasLaunchedAtLogin && status == .disabled
     }
 

@@ -46,7 +46,7 @@ final class AvatarStore {
     private static var defaultDirectory: URL? {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
             .appendingPathComponent(
-                Bundle.main.bundleIdentifier ?? AppEnvironment.defaultBundleIdentifier, isDirectory: true
+                Bundle.main.bundleIdentifier ?? AppIdentity.defaultBundleIdentifier, isDirectory: true
             )
             .appendingPathComponent("Avatars", isDirectory: true)
     }

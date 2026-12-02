@@ -3,8 +3,8 @@ import AppKit
 /// Shows alerts for the app: as a sheet on the given window, else on the main repository window, else app-modal with
 /// the app brought forward, so a message never disappears while no window is open. Replaceable in tests.
 @MainActor
-struct AlertPresenter {
-    typealias Completion = @MainActor (NSApplication.ModalResponse) -> Void
+struct AlertPresenter: AlertPresenting {
+    typealias Completion = AlertCompletion
 
     var show: @MainActor (_ alert: NSAlert, _ window: NSWindow?, _ completion: @escaping Completion) -> Void
     /// A sheet of the app's own (not an alert) over `window`; it ends with the response it gives `endSheet`.
@@ -16,7 +16,7 @@ struct AlertPresenter {
     static var shared = Self.standard
 
     static let standard = Self { alert, window, completion in
-        if let window = window ?? repositoryWindow ?? NSApp.mainWindow ?? NSApp.keyWindow {
+        if let window = window ?? AppRuntime.repositoryWindow() ?? NSApp.mainWindow ?? NSApp.keyWindow {
             alert.beginSheetModal(for: window) { response in completion(response) }
             return
         }
@@ -29,20 +29,15 @@ struct AlertPresenter {
         }
     }
 
-    /// A main window (one holding repository tabs), even while Settings or Activity is key: the one in front when
-    /// each workspace has its own.
-    private static var repositoryWindow: NSWindow? {
-        let windows = NSApp.windows.filter { $0.isVisible && $0.contentViewController is RepositoryTabsController }
-        return windows.first(where: \.isMainWindow) ?? windows.first
-    }
-
     func present(_ alert: NSAlert, on window: NSWindow? = nil, completion: @escaping Completion = { _ in }) {
         show(alert, window, completion)
     }
+}
 
+extension AlertPresenting {
     /// A confirmation: `onConfirm` runs only for its first button.
     func confirm(_ alert: NSAlert, on window: NSWindow? = nil, onConfirm: @escaping @MainActor () -> Void) {
-        show(alert, window) { response in
+        present(alert, on: window) { response in
             if response == .alertFirstButtonReturn { onConfirm() }
         }
     }
@@ -58,6 +53,6 @@ struct AlertPresenter {
         alert.messageText = title
         alert.informativeText = String(message.prefix(2_000))
         alert.alertStyle = .warning
-        present(alert, on: window)
+        present(alert, on: window) { _ in }
     }
 }

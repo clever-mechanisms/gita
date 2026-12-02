@@ -60,6 +60,7 @@ final class ProviderDetailView: NSView {
         }
     }
 
+    let actions: ProviderCardActions
     let item: ProviderItem
     private let loader: ProviderDetailLoader
     /// The detail sections (`ProviderDetailView+Sections`).
@@ -73,7 +74,8 @@ final class ProviderDetailView: NSView {
     var report: ProviderDetailReport? { phase.report }
     var showsHeader = true
 
-    init(item: ProviderItem, loader: @escaping ProviderDetailLoader) {
+    init(item: ProviderItem, actions: ProviderCardActions, loader: @escaping ProviderDetailLoader) {
+        self.actions = actions
         self.item = item
         self.loader = loader
         footer = Deck.hstack([spinner, status, Deck.spacer()], spacing: 6)

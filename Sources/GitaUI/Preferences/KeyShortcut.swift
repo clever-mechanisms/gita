@@ -169,19 +169,6 @@ enum ShortcutCommand: String, CaseIterable {
     /// The View menu's pages in their ⌥⌘ number order.
     static let pageOrder: [Self] = [.allCommits, .localChanges, .worktrees, .pullRequests, .deployments, .workflows]
 
-    /// The View menu page a section opens.
-    static func page(_ section: Section) -> Self? {
-        switch section {
-        case .history: .allCommits
-        case .changes: .localChanges
-        case .worktrees: .worktrees
-        case .pullRequests: .pullRequests
-        case .deployments: .deployments
-        case .workflows: .workflows
-        default: nil
-        }
-    }
-
     /// "Title  ⌥⌘4": a tooltip naming the command and its shortcut, as set now.
     var toolTip: String {
         ShortcutStore.shortcut(self).map { title + "  " + $0.display } ?? title

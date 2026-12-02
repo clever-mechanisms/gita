@@ -5,6 +5,10 @@ import GitaCore
 /// Theme colours by appearance, `Deck.adaptive` combines them.
 @MainActor
 enum Deck {
+    /// Cached drawings can be reused until the theme or system accent changes.
+    private(set) static var themeRevision: UInt = 0
+    static func themeChanged() { themeRevision &+= 1 }
+
     static func adaptive(light: NSColor, dark: NSColor) -> NSColor {
         NSColor(name: nil) { appearance in appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light }
     }

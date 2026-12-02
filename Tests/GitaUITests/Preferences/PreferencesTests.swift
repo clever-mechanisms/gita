@@ -133,7 +133,7 @@ struct PreferencesRelaunchTicketTests {
 @MainActor
 struct PreferencesLoginItemTests {
     @Test func onlyAnInstalledCopyRegisters() {
-        let id = AppEnvironment.defaultBundleIdentifier
+        let id = AppIdentity.defaultBundleIdentifier
         #expect(
             LoginItem.isInstalledCopy(
                 bundleURL: URL(fileURLWithPath: "/Applications/Gita.app"), bundleIdentifier: id))
@@ -201,7 +201,7 @@ struct PreferencesLoginItemTests {
         #expect(AppLanguage.available.contains(AppLanguage.system))
         _ = AppLanguage.needsRestart
         _ = AppLanguage.selected
-        #expect(AppEnvironment.settings(development: false) === UserDefaults.standard)
-        #expect(!AppEnvironment.compiledForDevelopment || AppEnvironment.current.isDevelopment)
+        #expect(AppIdentity.settings(development: false) === UserDefaults.standard)
+        #expect(!AppIdentity.compiledForDevelopment || AppEnvironment.current.isDevelopment)
     }
 }

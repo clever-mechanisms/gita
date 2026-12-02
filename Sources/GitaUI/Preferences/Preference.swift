@@ -98,9 +98,9 @@ enum Preference: String, CaseIterable {
 
     private static let defaults: [Self: any Sendable] = [
         .appearance: AppearanceChoice.system.rawValue,
-        .editorBundleID: "", .terminalBundleID: "", .reviewAgent: "", .terminalColors: TerminalColors.dark.rawValue,
-        .terminalPanelShare: TerminalPanelHeight.defaultShare,
-        .unstagedSplitShare: FilePaneView.defaultUnstagedShare,
+        .editorBundleID: "", .terminalBundleID: "", .reviewAgent: "", .terminalColors: "dark",
+        .terminalPanelShare: 0.3,
+        .unstagedSplitShare: 0.5,
         .reviewSkill: ReviewSkill.default.rawValue,
         .historyZoomPercent: HistoryZoom.actual,
         .theme: "system", .codeFont: "system", .interfaceFont: "system",
@@ -112,7 +112,7 @@ enum Preference: String, CaseIterable {
         .commitColor: "automatic", .branchColor: "automatic", .checkedOutColor: "automatic",
         .mergeLabelColor: "automatic",
         .settingsPane: "general",
-        .sidebarRepositoryOrder: "name", .sidebarRepositoriesPosition: SidebarRepositoriesPosition.default.rawValue,
+        .sidebarRepositoryOrder: "name", .sidebarRepositoriesPosition: "bottom",
         .agentsPaneOrder: "status",
         .shortcuts: [String: String](), .authorColors: [String: Int](), .sidebarGroups: [String: Bool](),
         .sidebarRepositories: [String: Bool](), .githubAccounts: [String: String](),
@@ -126,8 +126,8 @@ enum Preference: String, CaseIterable {
 
     // UserDefaults is documented as thread-safe but not annotated Sendable.
     /// The app's settings domain: development builds keep their own so they never change the installed app's.
-    nonisolated(unsafe) static let store: UserDefaults = AppEnvironment.settings(
-        development: AppEnvironment.compiledForDevelopment)
+    nonisolated(unsafe) static let store: UserDefaults = AppIdentity.settings(
+        development: AppIdentity.compiledForDevelopment)
 
     static func registerDefaults(in defaults: UserDefaults = Self.store) {
         defaults.register(defaults: Dictionary(uniqueKeysWithValues: allCases.map { ($0.rawValue, $0.defaultValue) }))

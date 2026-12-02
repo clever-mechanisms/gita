@@ -5,7 +5,7 @@ import AppKit
 /// `windowWillShow()` before showing and `windowWillClose(_:)` when closing; an `NSWindow.willCloseNotification`
 /// observer also catches foreign windows (such as Sparkle's update alert and status windows) closing last.
 @MainActor
-final class ActivationPolicyCoordinator {
+final class ActivationPolicyCoordinator: ActivationPolicyCoordinating {
     static let shared = ActivationPolicyCoordinator(
         setPolicy: { if NSApp.activationPolicy() != $0 { NSApp.setActivationPolicy($0) } },
         activate: { NSApp.activate() }, windows: { NSApp.windows })

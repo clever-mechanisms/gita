@@ -42,6 +42,7 @@ extension Deck {
         }
     }
     private static var avatarImages: [AvatarKey: NSImage] = [:]
+    private static var avatarRevision = themeRevision
     private static let avatarCacheLimit = 1_024
 
     /// The author's GitHub picture when `AvatarStore` has one, otherwise initials in the author's own colour
@@ -50,6 +51,10 @@ extension Deck {
     /// Draws a finished avatar from a cache (per picture or initials, size and appearance): history rows redraw it
     /// on every scroll, and re-typesetting initials or downsampling a full-size photo each time is wasted work.
     static func drawAvatar(_ name: String, email: String = "", in rect: NSRect, lane: Int? = nil) {
+        if avatarRevision != themeRevision {
+            avatarImages.removeAll(keepingCapacity: true)
+            avatarRevision = themeRevision
+        }
         let photo = AvatarStore.shared.image(email: email)
         let dark = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
         // A negative tint names a lane.
@@ -82,8 +87,6 @@ extension Deck {
             return true
         }
     }
-    /// Theme or accent changed: cached renderings used the old colours.
-    static func themeChanged() { avatarImages.removeAll() }
 
     private static func drawAvatarUncached(_ name: String, photo: NSImage?, tint: Int, in rect: NSRect) {
         let inGraph = tint < 0
