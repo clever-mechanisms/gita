@@ -46,7 +46,7 @@ final class RebaseMergePreview {
         SpeculativeGitFacade.presentPreview(panel, on: window)
     }
 
-    private static func badgeState(for state: SpeculationState<SpeculativePreviewContent>) -> ConflictBadgeState {
+    static func badgeState(for state: SpeculationState<SpeculativePreviewContent>) -> ConflictBadgeState {
         switch state {
         case .idle: return .idle
         case .loading: return .checking
@@ -59,9 +59,8 @@ final class RebaseMergePreview {
                 let detail = warnings.first?.outcome.descriptionText ?? ConflictRiskLevel.warning.title
                 return .warning(count: max(1, warnings.count), detail: detail)
             case .conflict:
-                return .conflict(
-                    count: max(result.conflictingFiles.count, result.conflictingStepCount),
-                    files: result.conflictingFiles)
+                let files = result.conflictingFiles
+                return .conflict(count: max(files.count, result.conflictingStepCount), files: files)
             }
         case .loaded: return .clean
         }

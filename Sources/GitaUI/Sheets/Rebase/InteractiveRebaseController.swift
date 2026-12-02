@@ -216,6 +216,10 @@ final class InteractiveRebaseController: ReviewSheetController, NSTableViewDataS
             minimum: Metrics.minimumTable)
         guard !activity.isFinishing else { return }
         chrome.show(plan.status(activity, progress))
+        updatePreview()
+    }
+
+    private func updatePreview() {
         if review == .current, !plan.steps.isEmpty {
             preview?.update(onto: base.id, steps: plan.steps)
         } else {

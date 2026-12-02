@@ -13,6 +13,24 @@ import Testing
         #expect(preview.steps.map(\.title) == GitRebaseAction.allCases.map { "\($0.rawValue) 1234567890" })
     }
 
+    @Test func rebaseBadgeReflectsProgressWarningsAndDistinctConflictingFiles() {
+        func badge(_ outcomes: [RebaseStepOutcome]) -> ConflictBadgeState {
+            let steps = outcomes.enumerated().map { index, outcome in
+                RebaseStepPrediction(commitID: String(index), action: .pick, outcome: outcome, resultingTreeID: nil)
+            }
+            return RebaseMergePreview.badgeState(for: .loaded(.rebase(.init(steps: steps, finalTreeID: "tree"))))
+        }
+        #expect(RebaseMergePreview.badgeState(for: .idle) == .idle)
+        #expect(RebaseMergePreview.badgeState(for: .loading) == .checking)
+        #expect(RebaseMergePreview.badgeState(for: .failed("read failed")) == .unavailable("read failed"))
+        #expect(badge([.clean, .dropped]) == .clean)
+        #expect(
+            badge([.empty, .unsupported(reason: "reason")])
+                == .warning(count: 2, detail: RebaseStepOutcome.empty.descriptionText))
+        let conflict = RebaseStepOutcome.conflict(files: ["b", "a"], details: "")
+        #expect(badge([conflict, conflict, conflict]) == .conflict(count: 3, files: ["a", "b"]))
+    }
+
     @Test func badgeStatesExposeAccessibleTextAndRefreshAppearance() {
         UITestSupport.bootstrap()
         let badge = ConflictRiskBadgeView(frame: NSRect(x: 0, y: 0, width: 140, height: 24))
