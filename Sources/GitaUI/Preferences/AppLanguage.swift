@@ -9,13 +9,11 @@ enum AppLanguage {
     ]
     private static let languagesKey = "AppleLanguages"
     private(set) static var current = "en"
-    /// The settings domain the override lives in, and its defaults (the development suite in development builds).
-    static var environment = AppEnvironment.current
-
     private static var domain: String {
-        environment.isDevelopment ? AppEnvironment.developmentSuite : environment.bundleIdentifier
+        AppIdentity.compiledForDevelopment
+            ? AppIdentity.developmentSuite : Bundle.main.bundleIdentifier ?? AppIdentity.defaultBundleIdentifier
     }
-    private static var preferences: UserDefaults { environment.defaults }
+    private static var preferences: UserDefaults { Preference.store }
 
     static var available: [String] {
         let installed = Bundle.main.localizations.filter { targetLanguages.contains($0) }
@@ -50,14 +48,11 @@ enum AppLanguage {
     }
 
     static func configureForLaunch() {
-        if AppEnvironment.compiledForDevelopment {
-            // Keep development choices out of the installed release's preference domain. This must run before
-            // `AppEnvironment.current` (or AppKit) is initialized: either one caches Foundation's preferred-
-            // localization list, and a later `NSArgumentDomain` write no longer changes `Bundle.main` or
-            // `String(localized:)`, so the restarted app stayed in the system language.
-            let suite = UserDefaults(suiteName: AppEnvironment.developmentSuite) ?? .standard
+        if AppIdentity.compiledForDevelopment {
+            // Apply the development override before AppKit initializes and Foundation caches preferred localizations.
+            let suite = AppIdentity.settings(development: true)
             let stored =
-                (suite.persistentDomain(forName: AppEnvironment.developmentSuite)?[languagesKey] as? [String])?.first
+                (suite.persistentDomain(forName: AppIdentity.developmentSuite)?[languagesKey] as? [String])?.first
             var arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
             arguments[languagesKey] = stored.map { [$0] } ?? systemPreferences
             UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)

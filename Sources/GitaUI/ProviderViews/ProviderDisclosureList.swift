@@ -14,6 +14,7 @@ final class ProviderDisclosureList: NSView {
         var items: [ProviderItem]
     }
 
+    private let actions: ProviderCardActions
     private let scroll = NSScrollView()
     private let stack = Deck.vstack([], spacing: 0)
     private let empty = Deck.label("", font: Theme.title, color: Theme.secondaryText)
@@ -75,7 +76,8 @@ final class ProviderDisclosureList: NSView {
     /// Gives each deployment row its main URL (`VercelContext.primaryURL`).
     private var vercel: VercelContext?
 
-    override init(frame frameRect: NSRect) {
+    init(actions: ProviderCardActions, frame frameRect: NSRect) {
+        self.actions = actions
         emptyStack = Deck.vstack([], spacing: 10)
         super.init(frame: frameRect)
         scroll.hasVerticalScroller = true
@@ -226,7 +228,7 @@ final class ProviderDisclosureList: NSView {
         if let row = rows[id], row.item == item, row.openURL == openURL, abs(row.zoomScale - zoomScale) < 0.001 {
             return row
         }
-        return ProviderDisclosureRow(item: item, openURL: openURL, zoomScale: zoomScale)
+        return ProviderDisclosureRow(item: item, openURL: openURL, zoomScale: zoomScale, actions: actions)
     }
 
     @discardableResult func select(_ item: ProviderItem) -> Bool {

@@ -3,6 +3,8 @@ import GitaCore
 
 /// Per-repository inline Storage & Health routing and global Workspace Storage window wiring.
 extension AppDelegate {
+    var repositoryStorageStore: StorageStore? { storageStore }
+
     @objc func showStorageInspector() {
         openInlineStorage(scope: .repository)
     }
@@ -28,13 +30,13 @@ extension AppDelegate {
     }
 
     func invalidateStorage(repositoryRoot root: URL) {
-        environment.storageStore.invalidate(repositoryRoot: root)
+        storageStore.invalidate(repositoryRoot: root)
         storageWindowController.reloadIfVisible()
         openTabController(for: root)?.reloadInlineStorageIfVisible()
     }
 
     func cachedStorageSize(for root: URL) -> String? {
-        environment.storageStore.state(for: root).report.map {
+        storageStore.state(for: root).report.map {
             StoragePresenter().formatBytes($0.totalAllocatedBytes)
         }
     }

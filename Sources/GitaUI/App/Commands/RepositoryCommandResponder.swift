@@ -37,7 +37,7 @@ final class RepositoryCommandResponder: NSResponder, NSMenuItemValidation, Repos
     func storageContext(for root: URL) -> StorageWindowContext {
         host?.storageWindowContext(repositoryRoot: root) ?? StorageWindowContext(repositoryRoot: root)
     }
-    var storageStore: StorageStore? { host?.environment.storageStore }
+    var storageStore: StorageStore? { host?.repositoryStorageStore }
     var agentControlFacade: AgentControlFacade? { host?.agentControl }
 
     // MARK: Remotes and the working copy

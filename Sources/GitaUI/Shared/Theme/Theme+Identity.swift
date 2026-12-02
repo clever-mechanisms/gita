@@ -10,28 +10,15 @@ extension Theme {
         dynamic(0x7D3BA6, 0xC77DF3), dynamic(0x00777F, 0x4FD1D9), dynamic(0xB4235A, 0xFF7AA8),
         dynamic(0x8A7300, 0xE6C84A), dynamic(0x4B4FC4, 0x9A9DFF), dynamic(0xC0392B, 0xFF7B6E),
     ]
-    /// Repository tab and tab group colours (tab context menu). Tabs fill with them translucent; group chips draw
-    /// their name in them.
-    static func tabColor(_ color: TabColor) -> NSColor {
-        switch color {
-        case .red: tabRed
-        case .orange: tabOrange
-        case .yellow: tabYellow
-        case .green: tabGreen
-        case .blue: tabBlue
-        case .purple: tabPurple
-        case .pink: tabPink
-        case .grey: tabGrey
-        }
-    }
-    private static let tabRed = dynamic(0xC0392B, 0xFF6B60)
-    private static let tabOrange = dynamic(0xC25E00, 0xFFA347)
-    private static let tabYellow = dynamic(0x9A7B00, 0xE8C547)
-    private static let tabGreen = dynamic(0x2E7D32, 0x5FCF6B)
-    private static let tabBlue = dynamic(0x0A62D9, 0x5AA2FF)
-    private static let tabPurple = dynamic(0x7D3BA6, 0xC27DF0)
-    private static let tabPink = dynamic(0xC2185B, 0xFF7AB0)
-    private static let tabGrey = dynamic(0x6E6E73, 0x98989D)
+
+    static let identityRed = dynamic(0xC0392B, 0xFF6B60)
+    static let identityOrange = dynamic(0xC25E00, 0xFFA347)
+    static let identityYellow = dynamic(0x9A7B00, 0xE8C547)
+    static let identityGreen = dynamic(0x2E7D32, 0x5FCF6B)
+    static let identityBlue = dynamic(0x0A62D9, 0x5AA2FF)
+    static let identityPurple = dynamic(0x7D3BA6, 0xC27DF0)
+    static let identityPink = dynamic(0xC2185B, 0xFF7AB0)
+    static let identityGrey = dynamic(0x6E6E73, 0x98989D)
 
     /// Where author colours are remembered; tests point it at a scratch suite.
     static var authorStore: UserDefaults = Preference.store { didSet { assignmentsLoaded = false } }

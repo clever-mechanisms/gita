@@ -145,10 +145,6 @@ extension PartsButton: InterfaceFontRefreshing {
     }
 }
 
-extension HistoryTextCell: InterfaceFontRefreshing {
-    func interfaceFontChanged() { if let next = InterfaceFont.replacement(for: font) { font = next } }
-}
-
 extension Notification.Name {
     /// Posted after `InterfaceFont.apply`; views that keep a font from build time rebuild with `Theme` or
     /// `TextLines.system`.

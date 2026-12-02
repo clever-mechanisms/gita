@@ -6,7 +6,7 @@ import AppKit
 @MainActor
 enum AuxiliaryWindowActivation {
     /// Clamps `window` onto a visible screen, tracks display changes, and brings it forward as a regular app.
-    static func show(_ window: NSWindow, coordinator: ActivationPolicyCoordinator = .shared) {
+    static func show(_ window: NSWindow, coordinator: any ActivationPolicyCoordinating = AppRuntime.activation) {
         WindowFrameClamp.clamp(window)
         WindowFrameClamp.track(window)
         coordinator.windowWillShow()
@@ -14,7 +14,7 @@ enum AuxiliaryWindowActivation {
     }
 
     /// `window` is closing: back to the menu bar unless another normal titled window stays visible.
-    static func closing(_ window: NSWindow?, coordinator: ActivationPolicyCoordinator = .shared) {
+    static func closing(_ window: NSWindow?, coordinator: any ActivationPolicyCoordinating = AppRuntime.activation) {
         guard let window else { return }
         coordinator.windowWillClose(window)
     }

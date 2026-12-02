@@ -5,6 +5,7 @@ import GitaCore
 /// validation and the app-level actions (tabs, the repository list). `AppDelegate` is the host.
 @MainActor
 protocol RepositoryCommandHost: AnyObject {
+    var repositoryStorageStore: StorageStore? { get }
     var environment: AppEnvironment { get }
     var mainWindow: NSWindow? { get }
     /// The selected tab's view.
@@ -31,6 +32,7 @@ protocol RepositoryCommandHost: AnyObject {
 }
 
 extension RepositoryCommandHost {
+    var repositoryStorageStore: StorageStore? { nil }
     func openStackedBranches(baseBranch _: String?) {}
     func openLineHistory(range _: LineRangeSpec) {}
     func inspectStorage(at _: URL) {}

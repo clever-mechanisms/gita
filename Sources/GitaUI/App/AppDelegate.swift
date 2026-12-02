@@ -9,7 +9,10 @@ import GitaCore
 /// A main window shows one workspace (`AppDelegate+Workspaces`). `place` is the window in front, or the one last in
 /// front: `windows`, `model`, `tabsController` and the rest of the shell's "main window" state are that window's.
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarItemValidation, NSMenuItemValidation {
+final class AppDelegate: NSObject, NSApplicationDelegate, AppUpdaterProviding, NSToolbarItemValidation,
+    NSMenuItemValidation
+{
+    let storageStore = StorageStore()
     let environment: AppEnvironment
     let updater: AppUpdater
     let router: URLRouter
@@ -38,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarItemValidatio
     var palette: PaletteController?
     /// Global Workspace Storage window (All Repositories).
     lazy var storageWindowController: StorageWindowController = {
-        let controller = StorageWindowController(store: environment.storageStore)
+        let controller = StorageWindowController(store: storageStore)
         controller.onOpenGlobalSettings = { SettingsWindowController.shared.show(.git, anchor: .performance) }
         return controller
     }()
@@ -53,9 +56,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarItemValidatio
         return facade
     }
 
-    init(environment: AppEnvironment = .current, updater: AppUpdater = .shared) {
+    init(environment: AppEnvironment = .current, updater: AppUpdater? = nil) {
+        AppRuntime.repositoryWindow = { Self.repositoryAlertWindow }
         self.environment = environment
-        self.updater = updater
+        self.updater = updater ?? AppUpdater(defaults: environment.defaults)
         router = URLRouter(scheme: environment.urlScheme)
         workspaces = WorkspaceList.restore(from: environment.defaults)
         place = Self.makePlace(workspaces.active, environment: environment, autosaveName: nil)
@@ -68,6 +72,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarItemValidatio
         RepositoryViewController.sharedTeleportFacadeProvider = { [weak self] create in
             create ? self?.teleport : self?.existingTeleport
         }
+    }
+
+    /// A main window (one holding repository tabs), even while Settings or Activity is key: the one in front when
+    /// each workspace has its own.
+    private static var repositoryAlertWindow: NSWindow? {
+        let windows = NSApp.windows.filter { $0.isVisible && $0.contentViewController is RepositoryTabsController }
+        return windows.first(where: \.isMainWindow) ?? windows.first
     }
 
     isolated deinit { deactivateCommands() }

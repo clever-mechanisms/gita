@@ -6,8 +6,7 @@ final class PartsButton: NSControl {
     enum Part: Equatable {
         case symbol(String, color: NSColor, size: CGFloat)
         case text(String, font: NSFont, color: NSColor)
-        /// The agent's mark, turning while it works (`AgentMarkView`).
-        case mark(AgentMarkState)
+        case accessory(PartsBadgeSlot)
         case badge(String, fill: NSColor, color: NSColor)
         case gap(CGFloat)
         /// A full-colour image (an app icon) drawn `size` points square.
@@ -19,7 +18,7 @@ final class PartsButton: NSControl {
     var parts: [Part] = [] {
         didSet {
             guard parts != oldValue else { return }
-            rebuildMarks()
+            rebuildAccessories()
             invalidateIntrinsicContentSize()
             needsDisplay = true
         }
@@ -36,8 +35,7 @@ final class PartsButton: NSControl {
     var menuProvider: (() -> NSMenu?)?
     private(set) var isHovering = false
     private(set) var isPressed = false
-    private var marks: [AgentMarkView] = []
-    private static let markSide: CGFloat = 14
+    private var accessories: [NSView] = []
     private static let badgeHeight: CGFloat = 16
     private static let badgeFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
     private static let disabledAlpha: CGFloat = 0.4
@@ -49,7 +47,7 @@ final class PartsButton: NSControl {
         self.parts = parts
         self.background = background
         self.onClick = onClick
-        rebuildMarks()
+        rebuildAccessories()
         setAccessibilityLabel(accessibility)
         toolTip = nil
     }
@@ -67,20 +65,26 @@ final class PartsButton: NSControl {
         return background == .accent ? 0.75 : Self.disabledAlpha
     }
 
-    private func rebuildMarks() {
-        let agents = parts.compactMap {
-            if case .mark(let agent) = $0 { return agent }
-            return nil
+    private func rebuildAccessories() {
+        let slots = parts.compactMap { part -> PartsBadgeSlot? in
+            guard case .accessory(let slot) = part else { return nil }
+            return slot
         }
-        while marks.count < agents.count {
-            let mark = AgentMarkView(side: Self.markSide)
-            addSubview(mark)
-            marks.append(mark)
-        }
-        while marks.count > agents.count { marks.removeLast().removeFromSuperview() }
-        for (mark, agent) in zip(marks, agents) {
-            mark.agent = agent
-            mark.alphaValue = contentAlpha
+        while accessories.count > slots.count { accessories.removeLast().removeFromSuperview() }
+        for (index, slot) in slots.enumerated() {
+            let previous = accessories.indices.contains(index) ? accessories[index] : nil
+            let view = slot.view(previous)
+            if let previous {
+                if previous !== view {
+                    previous.removeFromSuperview()
+                    accessories[index] = view
+                    addSubview(view)
+                }
+            } else {
+                accessories.append(view)
+                addSubview(view)
+            }
+            view.alphaValue = contentAlpha
         }
         needsLayout = true
     }
@@ -89,7 +93,7 @@ final class PartsButton: NSControl {
         case .symbol(_, _, let size): size + 2
         case .text(let text, let font, _):
             ceil(NSAttributedString(string: text, attributes: [.font: font]).size().width)
-        case .mark: Self.markSide
+        case .accessory(let slot): slot.side
         case .badge(let text, _, _):
             ceil(NSAttributedString(string: text, attributes: [.font: Self.badgeFont]).size().width) + 10
         case .gap(let value): value - spacing
@@ -108,7 +112,7 @@ final class PartsButton: NSControl {
         didSet {
             guard isEnabled != oldValue else { return }
             needsDisplay = true
-            marks.forEach { $0.alphaValue = contentAlpha }
+            accessories.forEach { $0.alphaValue = contentAlpha }
         }
     }
     override var acceptsFirstResponder: Bool { isEnabled }
@@ -126,9 +130,10 @@ final class PartsButton: NSControl {
         var x = startX
         var index = 0
         for part in parts {
-            if case .mark = part, marks.indices.contains(index) {
-                let side = Self.markSide
-                marks[index].frame = NSRect(x: x, y: ((bounds.height - side) / 2).rounded(), width: side, height: side)
+            if case .accessory(let slot) = part {
+                let side = slot.side
+                accessories[index].frame = NSRect(
+                    x: x, y: ((bounds.height - side) / 2).rounded(), width: side, height: side)
                 index += 1
             }
             x += width(of: part) + spacing
@@ -187,7 +192,7 @@ final class PartsButton: NSControl {
             drawImage(
                 image, in: NSRect(x: x, y: (bounds.height - size) / 2, width: size, height: size),
                 hints: [.interpolation: NSImageInterpolation.high.rawValue])
-        case .mark, .gap: break
+        case .accessory, .gap: break
         }
     }
     private func drawImage(_ image: NSImage, in rect: NSRect, hints: [NSImageRep.HintKey: Any] = [:]) {

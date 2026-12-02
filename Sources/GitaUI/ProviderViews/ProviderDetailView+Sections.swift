@@ -13,7 +13,7 @@ extension ProviderDetailView {
             let merged = value.lifecycle == .merged
             let icon = Deck.icon(
                 merged ? "arrow.triangle.merge" : "arrow.triangle.pull", size: 12,
-                color: summary.map(HistoryChips.pullRequestColor) ?? Theme.success)
+                color: summary.map(ProviderStatusLabel.pullRequestColor) ?? Theme.success)
             addHeader(icon: icon, title: "#\(value.number) \(value.title)") { [item] in value.url ?? item.url }
         }
         var rows: [Row] = []
@@ -76,7 +76,7 @@ extension ProviderDetailView {
         if value.state == .failure || failedJob != nil {
             let repository: String? =
                 if case .workflowRun(let repo, _, _) = item.target { repo } else { nil }
-            let fix = PartsButton.fixWorkflow(value, job: failedJob, repository: repository, from: self)
+            let fix = actions.fixWorkflow(value, failedJob, repository, self)
             rows.append((String(localized: "Agent"), Deck.hstack([fix], spacing: 8)))
         }
         content.addArrangedSubview(grid(rows))
@@ -113,7 +113,7 @@ extension ProviderDetailView {
             vercelActions.append(PartsButton.link(String(localized: "Inspect ↗"), size: 12) { Deck.open(dashboard) })
         }
         if Deck.safeWebURL(value.previewURL) != nil {
-            vercelActions.append(PartsButton.visualPreviewDiff(value, from: self))
+            vercelActions.append(actions.visualPreview(value, self))
         }
         if !vercelActions.isEmpty {
             rows.append((String(localized: "Vercel"), Deck.hstack(vercelActions, spacing: 8)))

@@ -20,7 +20,7 @@ struct RelaunchTicketStore {
     private static let validity: ClosedRange<TimeInterval> = -5...30
 
     let defaults: UserDefaults
-    var urlScheme = AppEnvironment.defaultURLScheme
+    var urlScheme = AppIdentity.defaultURLScheme
     var processIdentifier = ProcessInfo.processInfo.processIdentifier
     var now: @Sendable () -> Date = { Date() }
 

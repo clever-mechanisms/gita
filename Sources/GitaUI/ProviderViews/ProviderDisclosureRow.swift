@@ -13,6 +13,7 @@ final class ProviderDisclosureRow: RowView {
         return formatter
     }()
 
+    private let actions: ProviderCardActions
     let item: ProviderItem
     let openURL: URL?
     let zoomScale: CGFloat
@@ -50,7 +51,8 @@ final class ProviderDisclosureRow: RowView {
     private var compactHiddenViews: [NSView] = []
     var headerHeight: CGFloat { (Self.baseHeaderHeight * zoomScale).rounded() }
 
-    init(item: ProviderItem, openURL: URL? = nil, zoomScale: CGFloat = 1) {
+    init(item: ProviderItem, openURL: URL?, zoomScale: CGFloat, actions: ProviderCardActions) {
+        self.actions = actions
         self.item = item
         self.openURL = openURL ?? item.url
         self.zoomScale = zoomScale
@@ -189,7 +191,7 @@ final class ProviderDisclosureRow: RowView {
             return
         }
         if detail == nil, let loader, item.target != nil {
-            let view = ProviderDetailView(item: item, loader: loader)
+            let view = ProviderDetailView(item: item, actions: actions, loader: loader)
             view.showsHeader = false
             detail = view
             body.addArrangedSubview(view)
@@ -211,8 +213,8 @@ final class ProviderDisclosureRow: RowView {
 
     static func statusText(_ item: ProviderItem) -> String {
         switch item.kind {
-        case .pullRequest: item.pullRequest.map(HistoryChips.pullRequestLabel) ?? item.localizedDetail
-        case .deployment: HistoryChips.deploymentDescription(item)
+        case .pullRequest: item.pullRequest.map(ProviderStatusLabel.pullRequestLabel) ?? item.localizedDetail
+        case .deployment: ProviderStatusLabel.deploymentDescription(item)
         default: item.localizedDetail
         }
     }
@@ -225,7 +227,7 @@ final class ProviderDisclosureRow: RowView {
         }
     }
     static func color(_ item: ProviderItem) -> NSColor {
-        if let pr = item.pullRequest { return HistoryChips.pullRequestColor(pr) }
+        if let pr = item.pullRequest { return ProviderStatusLabel.pullRequestColor(pr) }
         return Theme.color(for: item.state)
     }
 }

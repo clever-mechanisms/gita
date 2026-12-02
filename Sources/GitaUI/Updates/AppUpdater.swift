@@ -61,11 +61,17 @@ final class SparkleUpdaterDriver: UpdaterDriver {
     }
 }
 
+@MainActor
+protocol AppUpdaterProviding: AnyObject {
+    var updater: AppUpdater { get }
+}
+
 /// Ungated Sparkle 2 in-app updater for Gitā's official Developer ID build (`https://getgita.app/appcast.xml`).
 /// Carries zero license headers and never touches Keychain; updates are verified with Ed25519 (`SUPublicEDKey`).
 @MainActor
 final class AppUpdater: NSObject {
-    static let shared = AppUpdater()
+    private static let standalone = AppUpdater()
+    static var shared: AppUpdater { (NSApp?.delegate as? any AppUpdaterProviding)?.updater ?? standalone }
 
     enum State: Equatable, Sendable {
         case idle
@@ -75,7 +81,7 @@ final class AppUpdater: NSObject {
         case failed(String)
     }
 
-    nonisolated private static let log = Logger(subsystem: AppEnvironment.defaultBundleIdentifier, category: "updates")
+    nonisolated private static let log = Logger(subsystem: AppIdentity.defaultBundleIdentifier, category: "updates")
 
     private var driver: (any UpdaterDriver)?
     private var driverObservation: AnyCancellable?
@@ -87,7 +93,9 @@ final class AppUpdater: NSObject {
 
     private let driverFactory: @MainActor (AppUpdater) -> any UpdaterDriver
     private let officialBuildCheck: @Sendable (URL) async -> Bool
-    private let feedOverrideProvider: @Sendable () -> String?
+    // Sparkle may ask for the feed outside the main actor. UserDefaults supports concurrent reads.
+    nonisolated(unsafe) private let defaults: UserDefaults
+    private let feedOverrideProvider: (@Sendable () -> String?)?
     private let activateApp: @MainActor () -> Void
     private let presentUnavailable: @MainActor () -> Void
 
@@ -130,12 +138,12 @@ final class AppUpdater: NSObject {
         officialBuildCheck: @escaping @Sendable (URL) async -> Bool = { bundleURL in
             await UpdateFeedPolicy.isOfficialBuildAsync(bundleURL: bundleURL)
         },
-        feedOverrideProvider: @escaping @Sendable () -> String? = {
-            UserDefaults.standard.string(forKey: UpdateFeedPolicy.feedOverrideKey)
-        },
+        defaults: UserDefaults = AppIdentity.settings(development: AppIdentity.compiledForDevelopment),
+        feedOverrideProvider: (@Sendable () -> String?)? = nil,
         activateApp: @escaping @MainActor () -> Void = { NSApp.activate(ignoringOtherApps: true) },
         presentUnavailable: @escaping @MainActor () -> Void = AppUpdater.showUnavailableAlert
     ) {
+        self.defaults = defaults
         self.driverFactory = driverFactory
         self.officialBuildCheck = officialBuildCheck
         self.feedOverrideProvider = feedOverrideProvider
@@ -147,16 +155,18 @@ final class AppUpdater: NSObject {
     /// Starts Sparkle once on official signed Developer ID builds; never starts in dev, test, or headless runs.
     /// Runs the `codesign` team-ID check off the main actor so launch never blocks the UI thread.
     @discardableResult
-    func start(environment: AppEnvironment = .current) -> Task<Void, Never>? {
+    func start(
+        isDevelopment: Bool = AppIdentity.compiledForDevelopment, startsServices: Bool = true,
+        bundleURL: URL = Bundle.main.bundleURL
+    ) -> Task<Void, Never>? {
         if isEnabled { return nil }
         if let startTask { return startTask }
-        guard !environment.isDevelopment, environment.startsServices, environment.bundleURL.pathExtension == "app"
+        guard !isDevelopment, startsServices, bundleURL.pathExtension == "app"
         else {
             hasAttemptedStart = true
             Self.log.notice("Not a signed release build: automatic updates are off")
             return nil
         }
-        let bundleURL = environment.bundleURL
         let check = officialBuildCheck
         let task = Task { [weak self] in
             let isOfficial = await check(bundleURL)
@@ -324,7 +334,11 @@ final class AppUpdater: NSObject {
 
 extension AppUpdater: SPUUpdaterDelegate {
     nonisolated func feedURLString(for _: SPUUpdater) -> String? {
-        UpdateFeedPolicy.validatedFeedOverride(feedOverrideProvider())?.absoluteString
+        let feed =
+            if let feedOverrideProvider { feedOverrideProvider() } else {
+                defaults.string(forKey: UpdateFeedPolicy.feedOverrideKey)
+            }
+        return UpdateFeedPolicy.validatedFeedOverride(feed)?.absoluteString
     }
 
     nonisolated func updater(_: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {

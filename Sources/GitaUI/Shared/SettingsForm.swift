@@ -1,5 +1,4 @@
 import AppKit
-import GitaCore
 
 /// Grouped "inset" form pieces for the Settings window: a titled rounded group of fixed-height rows, label on the
 /// left and the control on the right, one baseline, no captions.
@@ -83,11 +82,5 @@ enum SettingsForm {
         label.attributedStringValue = BrandMarks.label(
             image, name, font: label.font ?? Theme.body, color: label.textColor ?? Theme.text)
         label.setAccessibilityLabel(name)
-    }
-    /// An agent's mark before its name.
-    static func mark(_ label: NSTextField, tool: AgentTool) {
-        label.attributedStringValue = AgentMarks.label(
-            tool, tool.displayName, font: label.font ?? Theme.body, color: label.textColor ?? Theme.text)
-        label.setAccessibilityLabel(tool.displayName)
     }
 }
