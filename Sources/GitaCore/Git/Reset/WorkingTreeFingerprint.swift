@@ -16,7 +16,7 @@ enum WorkingTreeFingerprint {
         for path in paths {
             try Task.checkCancellation()
             identity.add("path", path)
-            guard let parent = try SafeDirectoryWalk.openParent(root: root, path: path, create: false) else {
+            guard let parent = try GitDirectoryWalk.openParent(root: root, path: path, create: false) else {
                 identity.add("missing", Data())
                 continue
             }

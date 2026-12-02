@@ -203,7 +203,7 @@ struct GitRemoteCheckTests {
             "\(oid3)\trefs/tags/v1.0",
             "not-an-oid\trefs/heads/bad",
         ].joined(separator: "\n")
-        let parsed = GitService.parseLSRemote(raw)
+        let parsed = GitRemoteService.parseLSRemote(raw)
         #expect(parsed == ["main": oid1, "topic/one": oid2])
 
         let refs = [
@@ -214,9 +214,9 @@ struct GitRemoteCheckTests {
         ]
         let upstreams = ["main": GitBranchUpstream(remote: "origin", branch: "main")]
         let now = Date(timeIntervalSince1970: 1_000)
-        let tracking = GitService.RemoteTrackingState(
+        let tracking = GitRemoteService.RemoteTrackingState(
             upstreams: upstreams, references: refs, currentBranch: "main")
-        var delta = GitService.buildDelta(
+        var delta = GitRemoteService.buildDelta(
             remote: "origin", tracked: ["main", "gone", "topic/one"], remoteTips: parsed, local: tracking, now: now)
         #expect(delta.currentUpstreamMoved)
         #expect(
@@ -246,11 +246,12 @@ struct GitRemoteCheckTests {
             GitReference(name: "upstream/feat", fullName: "refs/remotes/upstream/feat", commit: oid4, kind: .remote),
         ]
         let upstreams = ["main": GitBranchUpstream(remote: "origin", branch: "main")]
-        let tracking = GitService.RemoteTrackingState(upstreams: upstreams, references: refs, currentBranch: "main")
+        let tracking = GitRemoteService.RemoteTrackingState(
+            upstreams: upstreams, references: refs, currentBranch: "main")
 
-        let originDelta = GitService.buildDelta(
+        let originDelta = GitRemoteService.buildDelta(
             remote: "origin", tracked: ["main"], remoteTips: ["main": oid1], local: tracking, now: now)
-        let upstreamDelta = GitService.buildDelta(
+        let upstreamDelta = GitRemoteService.buildDelta(
             remote: "upstream", tracked: ["feat"], remoteTips: ["feat": oid2], local: tracking, now: now)
         #expect(originDelta.currentUpstreamMoved)
         #expect(originDelta.currentUpstreamKey == originKey)
@@ -294,7 +295,7 @@ struct GitRemoteCheckTests {
         "HTTP 401", "HTTP 403", "returned error: 401", "returned error: 403", "Permission denied (publickey)",
     ])
     func concreteAuthenticationErrorsPauseChecks(message: String) {
-        #expect(GitService.classifyFailure(stderr: message) == .authenticationRequired)
+        #expect(GitRemoteService.classifyFailure(stderr: message) == .authenticationRequired)
     }
 
     @Test func checkRemoteCapsRefPatternsAt64AndClassifiesErrors() async throws {
@@ -332,10 +333,10 @@ struct GitRemoteCheckTests {
         #expect(filteredLS.arguments.suffix(2) == ["origin", "refs/heads/main"])
 
         #expect(
-            GitService.classifyFailure(stderr: "fatal: Authentication failed for https://x")
+            GitRemoteService.classifyFailure(stderr: "fatal: Authentication failed for https://x")
                 == .authenticationRequired)
         #expect(
-            GitService.classifyFailure(stderr: "fatal: unable to access repo-4012.git: Could not resolve host")
+            GitRemoteService.classifyFailure(stderr: "fatal: unable to access repo-4012.git: Could not resolve host")
                 == .unreachable)
         #expect(RemoteCheckError(failure: .timedOut).errorDescription == String(localized: "Remote check timed out."))
     }

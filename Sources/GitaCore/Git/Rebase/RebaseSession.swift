@@ -8,9 +8,6 @@ import Foundation
 struct RebaseSession: Sendable {
     static let limit = 1_024 * 1_024
     static let messageLimit = 64 * 1_024
-    static let container = "gita-rebase"
-    static let markerName = "gita-session"
-    static let pendingName = "gita-rebase-pending"
     let manifest: RebaseManifest
     let digest: String
 
@@ -20,9 +17,8 @@ struct RebaseSession: Sendable {
     }
 
     static func hash(_ data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
-    static func validID(_ id: String) -> Bool { UUID(uuidString: id)?.uuidString == id }
 
-    static func create(_ review: GitService.RebaseReview, steps: [GitRebaseStep]) throws -> Self {
+    static func create(_ review: GitRebaseService.RebaseReview, steps: [GitRebaseStep]) throws -> Self {
         let (root, directory, plan) = (review.root, review.directory, review.plan)
         let originalIDs = plan.commits.map(\.id)
         try validateSteps(steps, originalIDs: originalIDs)
@@ -47,7 +43,7 @@ struct RebaseSession: Sendable {
         }
         let git = try RebaseFiles.openDirectory(directory)
         defer { close(git) }
-        let container = try RebaseFiles.privateDirectory(parent: git, name: Self.container, create: true)
+        let container = try RebaseFiles.privateDirectory(parent: git, name: RebaseSessionLayout.container, create: true)
         defer { close(container) }
         let run = try RebaseFiles.privateDirectory(parent: container, name: id, create: true, exclusive: true)
         defer { close(run) }
@@ -56,7 +52,7 @@ struct RebaseSession: Sendable {
             try RebaseFiles.create(data, parent: run, name: "manifest.json")
             try RebaseFiles.create(
                 JSONEncoder().encode(RebasePending(version: 1, id: id, manifestDigest: digest)), parent: git,
-                name: pendingName)
+                name: RebaseSessionLayout.pendingName)
         } catch {
             _ = unlinkat(run, "manifest.json", 0)
             _ = unlinkat(container, id, AT_REMOVEDIR)
@@ -66,12 +62,14 @@ struct RebaseSession: Sendable {
     }
 
     static func load(directory: URL, id: String) throws -> Self {
-        guard validID(id), directory.path.hasPrefix("/"), RebaseFiles.lexicalPath(directory) == directory.path else {
+        guard RebaseSessionLayout.validID(id), directory.path.hasPrefix("/"),
+            RebaseFiles.lexicalPath(directory) == directory.path
+        else {
             throw RebasePlanError.planChanged
         }
         let git = try RebaseFiles.openDirectory(directory)
         defer { close(git) }
-        let container = try RebaseFiles.privateDirectory(parent: git, name: Self.container)
+        let container = try RebaseFiles.privateDirectory(parent: git, name: RebaseSessionLayout.container)
         defer { close(container) }
         let run = try RebaseFiles.privateDirectory(parent: container, name: id)
         defer { close(run) }
@@ -96,7 +94,10 @@ struct RebaseSession: Sendable {
         defer { close(git) }
         guard let rebase = try RebaseFiles.optionalDirectory(parent: git, name: "rebase-merge") else { return nil }
         defer { close(rebase) }
-        guard let data = try RebaseFiles.read(parent: rebase, name: markerName, limit: 4_096, privateFile: true) else {
+        guard
+            let data = try RebaseFiles.read(
+                parent: rebase, name: RebaseSessionLayout.markerName, limit: 4_096, privateFile: true)
+        else {
             return nil
         }
         let marker = try JSONDecoder().decode(RebaseMarker.self, from: data)
@@ -109,7 +110,10 @@ struct RebaseSession: Sendable {
     static func pending(directory: URL) throws -> Self? {
         let git = try RebaseFiles.openDirectory(directory)
         defer { close(git) }
-        guard let data = try RebaseFiles.read(parent: git, name: pendingName, limit: 4_096, privateFile: true) else {
+        guard
+            let data = try RebaseFiles.read(
+                parent: git, name: RebaseSessionLayout.pendingName, limit: 4_096, privateFile: true)
+        else {
             return nil
         }
         let pointer = try JSONDecoder().decode(RebasePending.self, from: data)
@@ -200,7 +204,9 @@ struct RebaseSession: Sendable {
     }
 
     private func validateOwnedState(rebase: Int32) throws {
-        guard let data = try RebaseFiles.read(parent: rebase, name: Self.markerName, limit: 4_096, privateFile: true)
+        guard
+            let data = try RebaseFiles.read(
+                parent: rebase, name: RebaseSessionLayout.markerName, limit: 4_096, privateFile: true)
         else { throw RebasePlanError.planChanged }
         try validateMarker(JSONDecoder().decode(RebaseMarker.self, from: data), rebase: rebase)
         try validateGitState(rebase: rebase)
@@ -216,7 +222,8 @@ struct RebaseSession: Sendable {
         defer { close(rebase) }
         try validateGitState(rebase: rebase)
         guard try RebaseFiles.read(parent: rebase, name: "done", limit: Self.limit) == nil,
-            try RebaseFiles.read(parent: rebase, name: Self.markerName, limit: 4_096, privateFile: true) == nil,
+            try RebaseFiles.read(parent: rebase, name: RebaseSessionLayout.markerName, limit: 4_096, privateFile: true)
+                == nil,
             let source = try RebaseFiles.read(parent: rebase, name: "git-rebase-todo", limit: Self.limit)
         else { throw RebasePlanError.planChanged }
         let generated = try parse(source, abbreviations: true)
@@ -229,11 +236,11 @@ struct RebaseSession: Sendable {
         let marker = RebaseMarker(
             version: 1, id: manifest.id, manifestDigest: digest,
             rebaseIdentity: try RebaseFiles.identity(rebase))
-        try RebaseFiles.create(JSONEncoder().encode(marker), parent: rebase, name: Self.markerName)
+        try RebaseFiles.create(JSONEncoder().encode(marker), parent: rebase, name: RebaseSessionLayout.markerName)
         let todo = manifest.steps.map { $0.action.rawValue + " " + $0.commitID + "\n" }.joined()
         try RebaseFiles.replace(Data(todo.utf8), parent: rebase, name: "git-rebase-todo", limit: Self.limit)
         if let pending = try Self.pending(directory: directory), pending.digest == digest {
-            guard unlinkat(git, Self.pendingName, 0) == 0 else { throw RebasePlanError.planChanged }
+            guard unlinkat(git, RebaseSessionLayout.pendingName, 0) == 0 else { throw RebasePlanError.planChanged }
         }
     }
 
@@ -308,7 +315,7 @@ struct RebaseSession: Sendable {
             close(active)
             return
         }
-        let container = try RebaseFiles.privateDirectory(parent: git, name: Self.container)
+        let container = try RebaseFiles.privateDirectory(parent: git, name: RebaseSessionLayout.container)
         defer { close(container) }
         let run = try RebaseFiles.privateDirectory(parent: container, name: manifest.id)
         defer { close(run) }
@@ -317,7 +324,7 @@ struct RebaseSession: Sendable {
             Self.hash(bytes) == digest
         else { throw RebasePlanError.planChanged }
         if let pending = try Self.pending(directory: directory), pending.digest == digest {
-            guard unlinkat(git, Self.pendingName, 0) == 0 else { throw RebasePlanError.planChanged }
+            guard unlinkat(git, RebaseSessionLayout.pendingName, 0) == 0 else { throw RebasePlanError.planChanged }
         }
         guard unlinkat(run, "manifest.json", 0) == 0, unlinkat(container, manifest.id, AT_REMOVEDIR) == 0 else {
             throw RebaseEditorError.sessionNotRemoved

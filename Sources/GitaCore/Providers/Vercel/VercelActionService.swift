@@ -60,7 +60,9 @@ public struct VercelActionService: Sendable {
     }
 
     /// Cancelling needs the immutable id; a host is looked up and must come back as the same deployment.
-    private func deploymentID(_ reference: String, scope: String?, root: URL) async -> Result<String, ProviderFailure> {
+    private func deploymentID(
+        _ reference: String, scope: String?, root: URL
+    ) async -> Result<String, ProviderCommandFailure> {
         if VercelIdentifiers.isDeploymentID(reference) { return .success(reference) }
         return await executor.execute(
             .vercel, VercelCommands.get("/v13/deployments/\(reference)", scope: scope), in: root
@@ -136,5 +138,7 @@ public struct VercelActionService: Sendable {
 }
 
 extension VercelActionService.ActionResult {
-    static func failed(_ failure: ProviderFailure) -> Self { Self(succeeded: false, message: failure.diagnostic) }
+    static func failed(_ failure: ProviderCommandFailure) -> Self {
+        Self(succeeded: false, message: failure.diagnostic)
+    }
 }

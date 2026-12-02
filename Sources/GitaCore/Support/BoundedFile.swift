@@ -30,13 +30,10 @@ struct BoundedFile {
         let data = try DescriptorIO.readAll(descriptor, limit: limit)
         var after = stat()
         guard fstat(descriptor, &after) == 0, FileIdentity.of(before) == FileIdentity.of(after) else {
-            throw GitError.operationChanged
+            throw LocalFileError.changedDuringRead
         }
         return Self(data: data, identity: FileIdentity.of(after))
     }
-
-    /// The contents only; nil when the file does not exist.
-    static func contents(_ url: URL, limit: Int = metadataLimit) throws -> Data? { try read(url, limit: limit)?.data }
 
     /// True for a real directory, false when nothing is there; anything else at that path is refused.
     static func directoryExists(

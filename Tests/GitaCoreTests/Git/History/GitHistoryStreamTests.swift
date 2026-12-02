@@ -47,36 +47,36 @@ struct HistoryStreamTests {
         _ = try await service.snapshot(limit: 10)
 
         #expect(try await service.history(limit: 10, skip: 10).map(\.id) == expected(10, 10))
-        let first = try #require(await service.historyStream)
+        let first = try #require(await service.historyService.historyStream)
         #expect(try await service.history(limit: 10, skip: 20).map(\.id) == expected(20, 10))
-        #expect(await service.historyStream === first)
+        #expect(await service.historyService.historyStream === first)
         // One commit read ahead (to learn whether more follow) and asked for again: still the same walk.
         #expect(try await service.history(limit: 3, skip: 29).map(\.id) == expected(29, 3))
-        #expect(await service.historyStream === first)
+        #expect(await service.historyService.historyStream === first)
         // A page read entirely from the last one leaves that page whole for the next.
         #expect(try await service.history(limit: 1, skip: 29).map(\.id) == expected(29, 1))
         #expect(try await service.history(limit: 2, skip: 31).map(\.id) == expected(31, 2))
-        #expect(await service.historyStream === first)
+        #expect(await service.historyService.historyStream === first)
         // Elsewhere in the history: a walk of its own, from there.
         #expect(try await service.history(limit: 4, skip: 5).map(\.id) == expected(5, 4))
-        #expect(await service.historyStream !== first)
+        #expect(await service.historyService.historyStream !== first)
         // The end of the history ends the walk.
         #expect(try await service.history(limit: 50, skip: 9).map(\.id) == expected(9, 50))
-        #expect(await service.historyStream == nil)
+        #expect(await service.historyService.historyStream == nil)
 
         // An unread walk is closed once idle.
         _ = try await service.history(limit: 5, skip: 10)
-        let idle = try #require(await service.historyStream)
-        await service.closeIdleStream(idle)
-        #expect(await service.historyStream === idle)
-        await service.closeIdleStream(idle, now: .now + .seconds(61))
-        #expect(await service.historyStream == nil)
+        let idle = try #require(await service.historyService.historyStream)
+        await service.historyService.closeIdleStream(idle)
+        #expect(await service.historyService.historyStream === idle)
+        await service.historyService.closeIdleStream(idle, now: .now + .seconds(61))
+        #expect(await service.historyService.historyStream == nil)
 
         // The references moved: the next snapshot's history is walked again.
         _ = try await service.history(limit: 5, skip: 10)
         try await git(["commit", "--allow-empty", "-m", "newer"])
         _ = try await service.snapshot(limit: 10)
-        #expect(await service.historyStream == nil)
+        #expect(await service.historyService.historyStream == nil)
         #expect(try await service.history(limit: 10, skip: 10).map(\.id) == expected(10, 10))
     }
 }

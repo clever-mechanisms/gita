@@ -24,27 +24,6 @@ public struct CommitTemplateResult: Sendable, Equatable, Hashable {
 public enum CommitTemplateLoader {
     public static let maxTemplateBytes = 256 * 1_024
 
-    /// Loads the active template for `service`, stripping comment lines safely. Returns nil when no template exists.
-    public static func load(
-        service: GitService,
-        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
-    ) async -> CommitTemplateResult? {
-        guard let root = try? await service.repositoryRoot() else { return nil }
-        let settings = await service.commitTemplateSettings()
-        guard
-            let resolved = resolveTemplateURL(
-                configuredPath: settings.path,
-                repositoryRoot: root,
-                homeDirectory: homeDirectory
-            )
-        else { return nil }
-        return readTemplateSafely(
-            at: resolved.url,
-            isConfiguredPath: resolved.isConfigured,
-            commentChar: settings.commentChar
-        )
-    }
-
     /// Resolves `configuredPath` (expanding `~` or relative paths against `repositoryRoot`), falling back to
     /// `<repositoryRoot>/.gitmessage` when `configuredPath` is unset.
     public static func resolveTemplateURL(
@@ -79,7 +58,7 @@ public enum CommitTemplateLoader {
         return kept[start..<end].joined(separator: "\n")
     }
 
-    private static func readTemplateSafely(
+    static func readTemplateSafely(
         at url: URL,
         isConfiguredPath: Bool,
         commentChar: String

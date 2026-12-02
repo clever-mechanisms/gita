@@ -16,9 +16,9 @@ struct ReferenceOccupancy {
     var identity = Data()
 
     static func read(
-        _ fullName: String, directories: ReferenceDirectories, service: isolated GitService
+        _ fullName: String, directories: ReferenceDirectories, queries: GitRepositoryQueries
     ) async throws -> Self {
-        let output = try await service.referenceCommand(["worktree", "list", "--porcelain", "-z"])
+        let output = try await queries.referenceCommand(["worktree", "list", "--porcelain", "-z"])
         guard String(data: output.stdout, encoding: .utf8) != nil else { throw GitError.invalidPath }
         let worktrees = GitParsers.worktrees(output.stdout)
         guard let primary = worktrees.first, worktrees.count <= worktreeLimit else {
@@ -58,7 +58,8 @@ struct ReferenceOccupancy {
         }
         return try children.sorted { $0.path.utf8.lexicographicallyPrecedes($1.path.utf8) }.map { directory in
             guard try directoryExists(directory),
-                let pointer = try BoundedFile.contents(directory.appendingPathComponent("gitdir"), limit: gitfileLimit),
+                let pointer = try GitMetadataFile.contents(
+                    directory.appendingPathComponent("gitdir"), limit: gitfileLimit),
                 let gitfile = GitOutput.line(pointer), !gitfile.isEmpty, !gitfile.contains("\0")
             else { throw WorktreeMetadataError.changed }
             // --relative-paths stores this backlink relative to its own
@@ -82,7 +83,7 @@ struct ReferenceOccupancy {
         for directory in ["rebase-merge", "rebase-apply"] {
             reserved = try Self.rebaseReserves(location.directory, directory, fullName, &state) || reserved
         }
-        let bisect = try BoundedFile.contents(location.directory.appendingPathComponent("BISECT_START"))
+        let bisect = try GitMetadataFile.contents(location.directory.appendingPathComponent("BISECT_START"))
         if let branch = bisect.flatMap(GitOutput.line),
             GitOutput.same(branch.hasPrefix("refs/heads/") ? branch : "refs/heads/" + branch, fullName)
         {
@@ -103,10 +104,11 @@ struct ReferenceOccupancy {
     ) throws -> Bool {
         let path = worktreeDirectory.appendingPathComponent(name)
         guard try directoryExists(path) else { return false }
-        let branch = try BoundedFile.contents(path.appendingPathComponent("head-name"))
+        let branch = try GitMetadataFile.contents(path.appendingPathComponent("head-name"))
         var reserved = branch.flatMap(GitOutput.line).map { GitOutput.same($0, fullName) } == true
         state.add(name, branch)
-        guard name == "rebase-merge", let updates = try BoundedFile.contents(path.appendingPathComponent("update-refs"))
+        guard name == "rebase-merge",
+            let updates = try GitMetadataFile.contents(path.appendingPathComponent("update-refs"))
         else { return reserved }
         let lines = updates.split(separator: GitOutput.lineFeed)
         guard lines.count % 3 == 0 else {

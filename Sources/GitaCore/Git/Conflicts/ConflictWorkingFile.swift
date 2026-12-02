@@ -16,7 +16,7 @@ struct ConflictWorkingFile: Equatable {
     var identity: String
 
     static func read(root: URL, path: String) throws -> Self {
-        guard let parent = try SafeDirectoryWalk.openParent(root: root, path: path, create: false) else {
+        guard let parent = try GitDirectoryWalk.openParent(root: root, path: path, create: false) else {
             return missing
         }
         defer { close(parent) }
@@ -82,7 +82,11 @@ struct ConflictWorkingFile: Equatable {
     /// Replaces (or with nil `contents`, removes) the file, only if it is still exactly `self`. New contents are
     /// written to a temporary sibling and renamed over it.
     func replace(root: URL, path: String, contents: Data?, mode: GitFileMode) throws {
-        guard let parent = try SafeDirectoryWalk.openParent(root: root, path: path, create: contents != nil) else {
+        let descriptor: Int32?
+        do {
+            descriptor = try GitDirectoryWalk.openParent(root: root, path: path, create: contents != nil)
+        } catch LocalFileError.createDirectory { throw ConflictFileError.createDirectory }
+        guard let parent = descriptor else {
             guard kind == .missing, contents == nil else { throw GitError.staleConflict }
             return
         }

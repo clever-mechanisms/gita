@@ -1,6 +1,6 @@
 import Foundation
 
-public struct RepositorySnapshot: Sendable, Equatable {
+public struct GitRepositorySnapshot<Remote: Sendable & Equatable>: Sendable, Equatable {
     public var root: URL
     /// The checked-out branch's name; nil while HEAD is detached: then there is no branch to push,
     /// compare or open a pull request for (its label is `localizedBranch`).
@@ -14,12 +14,9 @@ public struct RepositorySnapshot: Sendable, Equatable {
     public var worktrees: [GitWorktree]
     public var stashes: [GitStash]
     public var remoteURL: String?
-    /// The github.com repository `remoteURL` reaches, SSH host aliases resolved; nil for any other remote.
-    public var github: GitHubRemote?
+    var hostedRemotes = HostedRemotes<Remote>()
     /// Every configured remote's URL by remote name, as configured (display form, no credentials).
     public var remoteURLs: [String: String] = [:]
-    /// Configured remote names whose host resolves to github.com (including SSH host aliases).
-    public var githubRemotes: Set<String> = []
     public var gitDirectory: URL
     public var commonGitDirectory: URL
     public var hasMoreHistory: Bool

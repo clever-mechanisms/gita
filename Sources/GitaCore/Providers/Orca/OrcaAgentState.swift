@@ -81,12 +81,29 @@ enum OrcaAgentState: String, CaseIterable, Sendable {
         case .working: String(localized: "Working")
         case .needsAttention: String(localized: "Needs attention")
         case .idle: String(localized: "Idle")
-        case .failed: VercelSignals.CIStatus.failed.localizedTitle
+        case .failed: String(localized: "Failed")
         case .cancelled: ProviderStatus.cancelled.localizedTitle
         case .finished: String(localized: "Finished")
         case .stopped: String(localized: "Stopped")
         case .unverified: String(localized: "Unverified")
         case .connected: ProviderStatus.connected.localizedTitle
         }
+    }
+}
+
+extension ProviderItem {
+    /// The agent session's state as Orca reports it; nil for anything else, and for a session Orca cannot verify
+    /// (no live terminal) or reports in a way that is not a state.
+    public var reportedAgentState: AgentState? {
+        guard provider == .orca, kind == .agent, agent?.role == .session else { return nil }
+        return OrcaAgentState(rawValue: detail)?.agentState
+    }
+
+    /// The tool the session runs, matched by Orca's agent name ("Claude Code", "Codex", "Cursor", "Gemini"…); nil for
+    /// an agent Gitā does not detect.
+    public var reportedAgentTool: AgentTool? {
+        guard let name = agent?.agentName.lowercased() else { return nil }
+        if name == "cursor" { return .cursorAgent }
+        return AgentTool.allCases.first { $0.displayName.lowercased() == name || $0.rawValue.lowercased() == name }
     }
 }

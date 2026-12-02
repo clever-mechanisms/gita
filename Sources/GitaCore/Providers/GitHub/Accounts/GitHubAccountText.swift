@@ -3,7 +3,7 @@ import Foundation
 /// The sentences that explain which GitHub account could not read a repository.
 enum GitHubAccountText {
     /// The account the user chose for this repository failed; Gita does not replace it.
-    static func chosenFailed(_ account: GitHubAccountID, failure: ProviderFailure?) -> String {
+    static func chosenFailed(_ account: GitHubAccountID, failure: ProviderCommandFailure?) -> String {
         if failure?.access == nil {
             if let profile = account.profile {
                 let path = profile.displayPath

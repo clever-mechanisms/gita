@@ -74,8 +74,8 @@ struct GitDiscardHunkTests {
             try await fixture.service.discardHunk(path: "../escape.txt", expectedDiff: trackedDiff, hunkIndex: 0)
         }
 
-        let oversized = String(repeating: "x", count: GitService.hunkDiffLimit + 1)
-        await expectError(CommandError.outputLimitExceeded(GitService.hunkDiffLimit)) {
+        let oversized = String(repeating: "x", count: GitWorkingTreeService.hunkDiffLimit + 1)
+        await expectError(CommandError.outputLimitExceeded(GitWorkingTreeService.hunkDiffLimit)) {
             try await fixture.service.discardHunk(path: "tracked.txt", expectedDiff: oversized, hunkIndex: 0)
         }
     }

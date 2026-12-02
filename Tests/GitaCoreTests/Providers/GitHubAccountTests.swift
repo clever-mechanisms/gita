@@ -208,7 +208,7 @@ struct GitHubAccountCommandTests {
         #expect(command.executable == "gh")
         #expect(command.arguments == ["api", "user"])
         #expect(command.environment == ProviderTool.gh.environment)
-        #expect(command.account == nil)
+        #expect(command.exitFailure == nil)
     }
 
     @Test func aNamedAccountRunsThroughTheConstantScript() throws {

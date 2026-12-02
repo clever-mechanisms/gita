@@ -52,6 +52,22 @@ struct GitHubRemoteTests {
         #expect(calls.allSatisfy { $0.timeout == 3 })
     }
 
+    @Test func snapshotChecksEachPathAndTransportWithOneLookupPerAlias() async {
+        let runner = DetailRecordingRunner { _ in
+            CommandResult(stdout: Data("hostname github.com\n".utf8), stderr: Data(), exitCode: 0)
+        }
+        let resolver = GitHubRemoteResolver(runner: runner)
+        let result = await resolver.resolveAll(
+            RemoteAddress("work:org/repo"),
+            urls: [
+                "origin": "work:org/repo", "fork": "work:other/repo", "web": "https://work/org/repo",
+                "invalid": "work:not-a-repository",
+            ])
+        #expect(result.primary?.sshAlias == "work")
+        #expect(result.names == ["origin", "fork"])
+        #expect(await runner.calls.map(\.arguments) == [["-G", "work"]])
+    }
+
     @Test func otherForgesAndOptionLikeHostsNeverReachSSH() async {
         let runner = DetailRecordingRunner { _ in
             Issue.record("ssh -G must not run")

@@ -22,15 +22,15 @@ enum BisectStateReader {
         head: String?,
         bisectRefs: [String: String] = [:]
     ) throws -> RawSnapshot? {
-        guard let startFile = try BoundedFile.read(gitDirectory.appendingPathComponent("BISECT_START")) else {
+        guard let startFile = try GitMetadataFile.read(gitDirectory.appendingPathComponent("BISECT_START")) else {
             return nil
         }
         let startBranch = String(decoding: startFile.data, as: UTF8.self)
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let logFile = try BoundedFile.read(gitDirectory.appendingPathComponent("BISECT_LOG"))
+        let logFile = try GitMetadataFile.read(gitDirectory.appendingPathComponent("BISECT_LOG"))
         let logText = logFile.map { String(decoding: $0.data, as: UTF8.self) } ?? ""
         let logLines = GitOutput.lines(logText)
-        let termsFile = try BoundedFile.read(gitDirectory.appendingPathComponent("BISECT_TERMS"))
+        let termsFile = try GitMetadataFile.read(gitDirectory.appendingPathComponent("BISECT_TERMS"))
         let terms = parseTerms(from: termsFile?.data)
         let refs = mergedRefs(gitDirectory: gitDirectory, provided: bisectRefs)
 
@@ -142,7 +142,7 @@ enum BisectStateReader {
         var refs: [String: String] = [:]
         for name in names {
             let fileURL = bisectDir.appendingPathComponent(name)
-            guard let data = try? BoundedFile.contents(fileURL, limit: 1_024) else { continue }
+            guard let data = try? GitMetadataFile.contents(fileURL, limit: 1_024) else { continue }
             let sha = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
             if GitParsers.isObjectID(sha) {
                 refs["refs/bisect/" + name] = sha

@@ -51,7 +51,7 @@ import Testing
             return 1
         }
         defer { task.cancel() }
-        let waiter = Task { await GitService.unlessCancelled(task) }
+        let waiter = Task { await GitHistoryService.unlessCancelled(task) }
         waiter.cancel()
         #expect(await waiter.value == nil)
     }

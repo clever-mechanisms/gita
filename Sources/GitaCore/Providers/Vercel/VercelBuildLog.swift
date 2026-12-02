@@ -12,7 +12,7 @@ public struct VercelBuildLog: Sendable, Hashable {
         self.diagnostic = diagnostic
     }
 
-    init(failure: ProviderFailure) {
+    init(failure: ProviderCommandFailure) {
         self.init(lines: [], status: failure.status, diagnostic: failure.diagnostic)
     }
 

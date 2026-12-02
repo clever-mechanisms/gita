@@ -48,7 +48,7 @@ struct GitBlameTests {
         let service = GitService(root: root)
         await #expect(throws: BlameError.unsupportedWorkingFile) { try await service.blameLines(path: "link") }
         let file = try FileHandle(forWritingTo: target)
-        try file.truncate(atOffset: UInt64(GitService.blameOutputLimit + 1))
+        try file.truncate(atOffset: UInt64(GitHistoryService.blameOutputLimit + 1))
         try file.close()
         await #expect(throws: BlameError.unsupportedWorkingFile) { try await service.blameLines(path: "target") }
     }

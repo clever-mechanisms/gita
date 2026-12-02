@@ -41,7 +41,7 @@ struct GitInteractiveRebaseTests {
 
         /// No owned session is left once the rebase is over.
         func sessionFolderIsGone() -> Bool {
-            let container = fixture.root.appendingPathComponent(".git/" + RebaseSession.container)
+            let container = fixture.root.appendingPathComponent(".git/" + RebaseSessionLayout.container)
             return (try? FileManager.default.contentsOfDirectory(atPath: container.path))?.isEmpty ?? true
         }
     }
@@ -189,16 +189,16 @@ struct GitInteractiveRebaseTests {
     }
 
     @Test func gitVersionsIndexEntriesAndEditorInvocationsAreChecked() {
-        #expect(GitService.isRebaseCapable(gitVersion: "git version 2.45.0"))
-        #expect(GitService.isRebaseCapable(gitVersion: "git version 3.0.1 (Apple Git-200)"))
-        #expect(!GitService.isRebaseCapable(gitVersion: "git version 2.39.5 (Apple Git-154)"))
-        #expect(!GitService.isRebaseCapable(gitVersion: "git version"))
+        #expect(GitRebaseService.isRebaseCapable(gitVersion: "git version 2.45.0"))
+        #expect(GitRebaseService.isRebaseCapable(gitVersion: "git version 3.0.1 (Apple Git-200)"))
+        #expect(!GitRebaseService.isRebaseCapable(gitVersion: "git version 2.39.5 (Apple Git-154)"))
+        #expect(!GitRebaseService.isRebaseCapable(gitVersion: "git version"))
         let regular = Data("H 100644 \(String(repeating: "a", count: 40)) 0\tfile.txt".utf8)
         let skipped = Data("S 100644 \(String(repeating: "a", count: 40)) 0\tfile.txt".utf8)
         let module = Data("H 160000 \(String(repeating: "a", count: 40)) 0\tlib".utf8)
-        #expect(GitService.isFullIndex(regular + Data([0]) + regular))
-        #expect(!GitService.isFullIndex(skipped))
-        #expect(!GitService.isFullIndex(module))
+        #expect(GitRebaseService.isFullIndex(regular + Data([0]) + regular))
+        #expect(!GitRebaseService.isFullIndex(skipped))
+        #expect(!GitRebaseService.isFullIndex(module))
         // Session paths stay physical: `/private/var/…` is not rewritten to its `/var` symlink.
         #expect(RebaseFiles.lexicalPath(URL(fileURLWithPath: "/private/var/a/./b//c/../d")) == "/private/var/a/b/d")
         #expect(GitRebaseEditor.handleInvocation(arguments: ["app"]) == nil)

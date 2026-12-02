@@ -5,9 +5,9 @@ import Foundation
 extension VercelProvider {
     func deploymentDetails(
         root: URL, target: ProviderTarget, reference: String, projectName: String, scope: String?
-    ) async -> ProviderDetailReport {
+    ) async -> ProviderDetailRead<DeploymentDetail> {
         guard let link = await links.resolve(root) else {
-            return ProviderDetailReport(target: target, failure: .notLinked)
+            return ProviderDetailRead(target: target, failure: .notLinked)
         }
         let endpoint = "/v13/deployments/\(reference)?withGitRepoInfo=true"
         let response = await executor.execute(.vercel, VercelCommands.get(endpoint, scope: scope), in: link.root)
@@ -16,14 +16,14 @@ extension VercelProvider {
                     try VercelDeploymentParser.detail(
                         data, reference: reference, projectName: projectName, scope: scope)
                 }
-                .mapError { _ in ProviderFailure.unverified(.vercel) }
+                .mapError { _ in ProviderCommandFailure.unverified(.vercel) }
             }
         switch response {
-        case .failure(let failure): return ProviderDetailReport(target: target, failure: failure)
+        case .failure(let failure): return ProviderDetailRead(target: target, failure: failure)
         case .success(let detail):
             guard let projectID = detail.projectID else {
-                return ProviderDetailReport(
-                    target: target, content: .deployment(detail), status: .partial,
+                return ProviderDetailRead(
+                    target: target, content: detail, status: .partial,
                     diagnostic: String(
                         localized:
                             "Vercel did not provide a verified project identity. Project details are unavailable."))
@@ -35,7 +35,7 @@ extension VercelProvider {
     /// The deployment stays available when its project cannot be read, except after cancellation.
     private func withProject(
         _ detail: DeploymentDetail, projectID: String, root: URL, target: ProviderTarget, scope: String?
-    ) async -> ProviderDetailReport {
+    ) async -> ProviderDetailRead<DeploymentDetail> {
         var detail = detail
         let arguments =
             ["project", "inspect", projectID, "--json"] + VercelIdentifiers.scopeArguments(scope) + [
@@ -43,19 +43,19 @@ extension VercelProvider {
             ]
         switch await executor.execute(.vercel, arguments, in: root) {
         case .failure(let failure) where failure.status == .cancelled:
-            return ProviderDetailReport(target: target, failure: failure)
+            return ProviderDetailRead(target: target, failure: failure)
         case .failure(let failure):
-            return ProviderDetailReport(
-                target: target, content: .deployment(detail), status: .partial,
+            return ProviderDetailRead(
+                target: target, content: detail, status: .partial,
                 diagnostic: String(localized: "Project details are unavailable. \(failure.diagnostic)"))
         case .success(let data):
             guard let project = try? VercelDeploymentParser.project(data, projectID: projectID, scope: scope) else {
-                return ProviderDetailReport(
-                    target: target, content: .deployment(detail), status: .partial,
+                return ProviderDetailRead(
+                    target: target, content: detail, status: .partial,
                     diagnostic: String(localized: "Vercel returned project details that could not be verified."))
             }
             detail.project = project
-            return ProviderDetailReport(target: target, content: .deployment(detail), status: .connected)
+            return ProviderDetailRead(target: target, content: detail, status: .connected)
         }
     }
 }

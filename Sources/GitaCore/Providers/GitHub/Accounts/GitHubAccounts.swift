@@ -110,7 +110,7 @@ public enum GitHubAccounts {
             return try await list(
                 ProviderCommandExecutor(runner: runner), root: FileManager.default.homeDirectoryForCurrentUser,
                 configDirectories: configDirectories)
-        } catch let failure as ProviderFailure {
+        } catch let failure as ProviderCommandFailure {
             switch failure.status {
             case .notInstalled: throw CommandError.executableNotFound(ProviderTool.gh.executable)
             case .timedOut: throw CommandError.timedOut
@@ -184,7 +184,7 @@ public enum GitHubAccounts {
                     accounts.append(account)
                 }
             case .failure(let error):
-                if let failure = error as? ProviderFailure, failure.status == .notInstalled { throw failure }
+                if let failure = error as? ProviderCommandFailure, failure.status == .notInstalled { throw failure }
                 firstError = firstError ?? error
             }
         }

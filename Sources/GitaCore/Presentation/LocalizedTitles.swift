@@ -79,7 +79,7 @@ enum CheckoutLabel {
     static func branch(_ name: String) -> String { name == "Unborn branch" ? unborn : name }
 }
 
-extension RepositorySnapshot {
+extension GitRepositorySnapshot {
     /// Display only: a real branch name verbatim (even one named Bare); without a branch, Bare when the
     /// selected repository's own worktree record proves that it is bare, else Detached HEAD.
     public var localizedBranch: String {

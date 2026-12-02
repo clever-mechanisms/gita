@@ -45,7 +45,7 @@ enum VercelDeploymentParser {
         let readyState = row.readyState ?? row.state
         let environment = row.environment
         let environmentName = environment.name ?? String(localized: "Environment unknown")
-        let status = ProviderText.status(label(readyState, fallback: "Status unknown"))
+        let status = String(localized: String.LocalizationValue(label(readyState, fallback: "Status unknown")))
         let reference = row.uid ?? row.id ?? address
         let created = ProviderDates.milliseconds(row.createdAt ?? row.created)
         return ProviderItem(

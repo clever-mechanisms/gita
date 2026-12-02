@@ -5,7 +5,7 @@ import Foundation
 struct OrcaProvider: Sendable {
     let executor: ProviderCommandExecutor
 
-    func report(root: URL) async -> ProviderReport {
+    func report(root: URL) async -> ProviderItemReport {
         async let worktrees = localWorktrees(root: root)
         async let process = workspaces(in: root)
         let (knownWorktrees, result) = await (worktrees, process)
@@ -16,30 +16,32 @@ struct OrcaProvider: Sendable {
     /// local workspace whatever folder it runs in, and the agent monitor already knows each session's checkout, so
     /// asking once per repository (and listing its worktrees with Git) would only repeat the same answer: each Orca
     /// call starts an Electron helper costing ~0.15 s of CPU.
-    func report(checkouts: [URL]) async -> ProviderReport {
+    func report(checkouts: [URL]) async -> ProviderItemReport {
         guard let first = checkouts.first else { return Self.report(.success(Data()), worktrees: []) }
         let worktrees = checkouts.map { GitWorktree(path: $0.path, branch: nil, head: "") }
         return Self.report(await workspaces(in: first), worktrees: worktrees)
     }
 
-    private func workspaces(in directory: URL) async -> Result<Data, ProviderFailure> {
+    private func workspaces(in directory: URL) async -> Result<Data, ProviderCommandFailure> {
         await execute(["worktree", "ps", "--json", "--agent-wait", "--limit", "100"], in: directory)
     }
 
-    private static func report(_ result: Result<Data, ProviderFailure>, worktrees: [GitWorktree]) -> ProviderReport {
-        if Task.isCancelled { return ProviderReport(.orca, failure: .cancelled) }
+    private static func report(
+        _ result: Result<Data, ProviderCommandFailure>, worktrees: [GitWorktree]
+    ) -> ProviderItemReport {
+        if Task.isCancelled { return ProviderItemReport(.orca, failure: .cancelled) }
         switch result {
-        case .failure(let failure): return ProviderReport(.orca, failure: failure)
+        case .failure(let failure): return ProviderItemReport(.orca, failure: failure)
         case .success(let data):
             guard !worktrees.isEmpty else {
-                return ProviderReport(
+                return ProviderItemReport(
                     .orca, status: .unavailable,
                     diagnostic: String(localized: "Could not resolve this repository’s worktrees."))
             }
             guard let page = try? OrcaAgentParser.page(data, worktrees: worktrees) else {
-                return ProviderReport(.orca, failure: .unsupportedResponse(.orca))
+                return ProviderItemReport(.orca, failure: .unsupportedResponse(.orca))
             }
-            return ProviderReport(
+            return ProviderItemReport(
                 .orca, items: page.items, status: page.truncated ? .partial : .connected, diagnostic: diagnostic(page))
         }
     }
@@ -80,7 +82,7 @@ struct OrcaProvider: Sendable {
     }
 
     /// Orca exits 0 with `{"ok": false, "error": …}` when it is not running or refuses a request.
-    private func execute(_ arguments: [String], in root: URL) async -> Result<Data, ProviderFailure> {
+    private func execute(_ arguments: [String], in root: URL) async -> Result<Data, ProviderCommandFailure> {
         await executor.execute(.orca, arguments, in: root).flatMap { data in
             guard let envelope = try? JSONDecoder().decode(ErrorEnvelope.self, from: data), envelope.ok == false else {
                 return .success(data)

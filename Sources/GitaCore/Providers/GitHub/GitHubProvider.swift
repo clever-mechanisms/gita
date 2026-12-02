@@ -12,17 +12,17 @@ struct GitHubProvider: Sendable {
     /// list; the listing says which to store.
     func listing(
         root: URL, remoteURL: String?, remote: GitHubRemote?, choice: GitHubAccountChoice?
-    ) async -> GitHubListing {
-        guard remoteURL != nil else { return GitHubListing(report: ProviderReport(.github, status: .noRemote)) }
+    ) async -> GitHubListRead {
+        guard remoteURL != nil else { return GitHubListRead(report: ProviderItemReport(.github, status: .noRemote)) }
         guard let remote else {
-            return GitHubListing(
-                report: ProviderReport(
+            return GitHubListRead(
+                report: ProviderItemReport(
                     .github, status: .notGitHub,
                     diagnostic: String(localized: "This integration supports github.com remotes.")))
         }
         let account: GitHubAccountUse = choice.map { .named($0.accountID) } ?? .active
         let first = await read(root: root, repository: remote.repository, as: account)
-        if Task.isCancelled { return GitHubListing(report: ProviderReport(.github, failure: .cancelled)) }
+        if Task.isCancelled { return GitHubListRead(report: ProviderItemReport(.github, failure: .cancelled)) }
         let defaultSignedOut = account == .active && first.pullRequestFailure?.status == .signInRequired
         let accountFailed = first.accountFailed(as: account)
         guard accountFailed || defaultSignedOut else { return first.listing() }
@@ -40,7 +40,7 @@ struct GitHubProvider: Sendable {
     private func resolve(
         root: URL, remote: GitHubRemote, after first: Read, failed: GitHubAccountID?,
         profiles: [GitHubConfigProfile], defaultSignedOut: Bool
-    ) async -> GitHubListing {
+    ) async -> GitHubListRead {
         guard
             let accounts = try? await GitHubAccounts.list(
                 executor, root: root, configDirectories: configDirectories, profiles: profiles)
@@ -89,8 +89,8 @@ struct GitHubProvider: Sendable {
 
     private func visibility(
         root: URL, repository: GitHubRepository, as account: GitHubAccountID
-    ) async -> Result<Void, ProviderFailure> {
-        let response: Result<GitHubGraphQLEnvelope<GitHubVisibleRepository>, ProviderFailure> = await graphQL(
+    ) async -> Result<Void, ProviderCommandFailure> {
+        let response: Result<GitHubGraphQLEnvelope<GitHubVisibleRepository>, ProviderCommandFailure> = await graphQL(
             GitHubQueries.repositoryVisible, repository: repository, as: .named(account), root: root)
         return response.flatMap { envelope in
             envelope.repository?.nameWithOwner?.lowercased() == repository.nameWithOwner.lowercased()
@@ -108,11 +108,11 @@ struct GitHubProvider: Sendable {
 
     /// One account's list reads, before they become a listing.
     private struct Read {
-        var runs: Result<[ProviderItem], ProviderFailure>
-        var pullRequests: Result<Summaries, ProviderFailure>
+        var runs: Result<[ProviderItem], ProviderCommandFailure>
+        var pullRequests: Result<Summaries, ProviderCommandFailure>
         var sourceID: String
 
-        var pullRequestFailure: ProviderFailure? { pullRequests.failure }
+        var pullRequestFailure: ProviderCommandFailure? { pullRequests.failure }
 
         /// GitHub hid the repository from this account, or the named account is signed out.
         func accountFailed(as account: GitHubAccountUse) -> Bool {
@@ -120,32 +120,32 @@ struct GitHubProvider: Sendable {
             return Self.isAccountFailure(failure, named: account != .active)
         }
 
-        static func isAccountFailure(_ failure: ProviderFailure, named: Bool) -> Bool {
+        static func isAccountFailure(_ failure: ProviderCommandFailure, named: Bool) -> Bool {
             failure.access != nil || named && failure.status == .signInRequired
         }
 
-        func listing(diagnostic: String? = nil, update: GitHubAccountUpdate = .keep) -> GitHubListing {
+        func listing(diagnostic: String? = nil, update: GitHubAccountUpdate = .keep) -> GitHubListRead {
             var viewer: String?
             if case .success(let parsed) = pullRequests { viewer = parsed.viewer }
             var report = GitHubProvider.report(
                 runs: runs, pullRequests: pullRequests.map(\.items), sourceID: sourceID)
             if let diagnostic { report.diagnostic = diagnostic }
-            return GitHubListing(report: report, viewerLogin: viewer, account: update)
+            return GitHubListRead(report: report, viewerLogin: viewer, account: update)
         }
     }
 
     /// Both reads succeed: connected; every read failed: the first failure; anything in between: partial.
     static func report(
-        runs: Result<[ProviderItem], ProviderFailure>,
-        pullRequests: Result<ProviderParsed<[ProviderItem]>, ProviderFailure>, sourceID: String
-    ) -> ProviderReport {
+        runs: Result<[ProviderItem], ProviderCommandFailure>,
+        pullRequests: Result<ProviderParsed<[ProviderItem]>, ProviderCommandFailure>, sourceID: String
+    ) -> ProviderItemReport {
         // The pull request read speaks for the account (its GraphQL errors are typed), so its failure leads.
         let failures = [pullRequests.failure, runs.failure].compactMap { $0 }
         let items = ((try? runs.get()) ?? []) + ((try? pullRequests.get())?.value ?? [])
         let partial = (try? pullRequests.get())?.partial ?? false
         guard failures.isEmpty else {
             let status = failures.count == 2 ? failures[0].status : .partial
-            return ProviderReport(
+            return ProviderItemReport(
                 .github, items: items, status: status, diagnostic: failures.map(\.diagnostic).joined(separator: " "),
                 sourceID: sourceID)
         }
@@ -154,13 +154,13 @@ struct GitHubProvider: Sendable {
             ? String(localized: "Some pull request metadata is unavailable.")
             : String(
                 localized: "Latest 30 workflow runs and 30 pull requests across all states. Details load when opened.")
-        return ProviderReport(
+        return ProviderItemReport(
             .github, items: items, status: partial ? .partial : .connected, diagnostic: diagnostic, sourceID: sourceID)
     }
 
     private func runs(
         root: URL, repository: GitHubRepository, as account: GitHubAccountUse
-    ) async -> Result<[ProviderItem], ProviderFailure> {
+    ) async -> Result<[ProviderItem], ProviderCommandFailure> {
         let arguments = [
             "run", "list", "--repo", "github.com/" + repository.nameWithOwner, "--limit", "30", "--json",
             GitHubQueries.runFields,
@@ -169,7 +169,7 @@ struct GitHubProvider: Sendable {
             .gh(arguments, as: account, configDirectories: configDirectories), in: root
         ).flatMap { data in
             Result { try GitHubWorkflowParser.runs(data, repository: repository) }
-                .mapError { _ in ProviderFailure.unsupportedResponse(.gh) }
+                .mapError { _ in ProviderCommandFailure.unsupportedResponse(.gh) }
         }
     }
 
@@ -180,15 +180,15 @@ struct GitHubProvider: Sendable {
 
     private func pullRequestSummaries(
         root: URL, repository: GitHubRepository, as account: GitHubAccountUse
-    ) async -> Result<Summaries, ProviderFailure> {
-        let response: Result<GitHubPullRequestSummaryParser.Envelope, ProviderFailure> = await graphQL(
+    ) async -> Result<Summaries, ProviderCommandFailure> {
+        let response: Result<GitHubPullRequestSummaryParser.Envelope, ProviderCommandFailure> = await graphQL(
             GitHubQueries.pullRequestSummaries, repository: repository, as: account, root: root)
         return response.flatMap { envelope in
             Result {
                 Summaries(
                     items: try GitHubPullRequestSummaryParser.items(envelope, repository: repository),
                     viewer: envelope.data?.viewer?.validLogin)
-            }.mapError { _ in ProviderFailure.unverified(.gh) }
+            }.mapError { _ in ProviderCommandFailure.unverified(.gh) }
         }
     }
 
@@ -196,7 +196,7 @@ struct GitHubProvider: Sendable {
     /// github.com, `gh` is missing or signed out, or the response can't be verified; never an error to the user.
     func avatars(root: URL, remote: GitHubRemote?, as account: GitHubAccountUse) async -> [String: URL] {
         guard let repository = remote?.repository else { return [:] }
-        let response: Result<GitHubGraphQLEnvelope<GitHubAvatars.Repository>, ProviderFailure> = await graphQL(
+        let response: Result<GitHubGraphQLEnvelope<GitHubAvatars.Repository>, ProviderCommandFailure> = await graphQL(
             GitHubQueries.avatars, repository: repository, as: account, root: root)
         guard case .success(let envelope) = response else { return [:] }
         return (try? GitHubAvatars.parse(envelope, repository: repository)) ?? [:]
@@ -208,7 +208,7 @@ struct GitHubProvider: Sendable {
     func graphQL<Repository: Decodable & Sendable>(
         _ query: String, repository: GitHubRepository, variables: [String] = [], as account: GitHubAccountUse,
         root: URL, limits: ProviderCommandExecutor.Limits = .read
-    ) async -> Result<GitHubGraphQLEnvelope<Repository>, ProviderFailure> {
+    ) async -> Result<GitHubGraphQLEnvelope<Repository>, ProviderCommandFailure> {
         let arguments =
             [
                 "api", "graphql", "--hostname", "github.com", "--method", "POST", "-f", "query=" + query,

@@ -133,7 +133,7 @@ struct GitHubConfigDirectoriesTests {
             ["api", "user"], as: .named(Self.client, profile: Self.clientProfile), configDirectories: dirs)
         #expect(resolvedCmd.executable == GitHubAccountCommand.shell)
         #expect(resolvedCmd.environment.added == ["GH_CONFIG_DIR": Self.baseDir + "/gh-client"])
-        #expect(!resolvedCmd.missingProfile)
+        #expect(resolvedCmd.preflightFailure == nil)
 
         // Unresolved profile never falls back to default config and never spawns a child process.
         let runner = DetailRecordingRunner { _ in Self.visibleResponse() }

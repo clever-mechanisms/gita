@@ -73,7 +73,7 @@ public struct PullRequestReviewService: Sendable {
         root: URL, target: ProviderTarget, as account: GitHubAccountUse
     ) async -> Result<PullRequestConversation, Failure> {
         guard let (repository, number) = Self.validated(target) else {
-            return .failure(Failure(message: ProviderFailure.invalidIdentity.diagnostic))
+            return .failure(Failure(message: ProviderCommandFailure.invalidIdentity.diagnostic))
         }
         return await conversation(root: root, repository: repository, number: number, as: account)
             .mapError { Failure(message: $0.diagnostic) }
@@ -83,7 +83,7 @@ public struct PullRequestReviewService: Sendable {
         root: URL, target: ProviderTarget, as account: GitHubAccountUse
     ) async -> Snapshot.DiffRead {
         guard let (repository, number) = Self.validated(target) else {
-            return .failed(problem: ProviderFailure.invalidIdentity.diagnostic)
+            return .failed(problem: ProviderCommandFailure.invalidIdentity.diagnostic)
         }
         switch await diff(root: root, repository: repository, number: number, as: account) {
         case .success(let value): return .loaded(value)
@@ -101,8 +101,8 @@ public struct PullRequestReviewService: Sendable {
 
     private func conversation(
         root: URL, repository: GitHubRepository, number: Int, as account: GitHubAccountUse
-    ) async -> Result<PullRequestConversation, ProviderFailure> {
-        let response: Result<GitHubConversationParser.Envelope, ProviderFailure> = await GitHubProvider(
+    ) async -> Result<PullRequestConversation, ProviderCommandFailure> {
+        let response: Result<GitHubConversationParser.Envelope, ProviderCommandFailure> = await GitHubProvider(
             executor: executor, configDirectories: configDirectories
         ).graphQL(
             GitHubReviewQueries.conversation, repository: repository, variables: ["-F", "number=\(number)"],
@@ -112,14 +112,14 @@ public struct PullRequestReviewService: Sendable {
                 var parsed = try GitHubConversationParser.conversation(envelope, repository: repository, number: number)
                 parsed.viewerProfile = account.profile
                 return parsed
-            }.mapError { _ in ProviderFailure.unverified(.gh) }
+            }.mapError { _ in ProviderCommandFailure.unverified(.gh) }
         }
     }
 
     private func diff(
         root: URL, repository: GitHubRepository, number: Int, as account: GitHubAccountUse
     ) async -> Result<
-        PullRequestDiff, ProviderFailure
+        PullRequestDiff, ProviderCommandFailure
     > {
         let arguments = [
             "pr", "diff", String(number), "--repo", "github.com/" + repository.nameWithOwner, "--color", "never",
@@ -133,10 +133,10 @@ public struct PullRequestReviewService: Sendable {
     }
 
     /// GitHub answers 406 for a diff beyond its own limits (300 files or 20,000 lines).
-    static func diffFailure(_ result: CommandResult) -> ProviderFailure {
+    static func diffFailure(_ result: CommandResult) -> ProviderCommandFailure {
         let text = LossyText.decode(result.stderr).lowercased()
         if text.contains("406") || text.contains("too large") || text.contains("maximum number") {
-            return ProviderFailure(
+            return ProviderCommandFailure(
                 status: .responseTooLarge,
                 diagnostic: String(localized: "GitHub doesn’t return a diff this large. Open the files on GitHub."))
         }
@@ -154,7 +154,7 @@ public struct PullRequestReviewService: Sendable {
             return Outcome(succeeded: false, message: problem)
         }
         guard GitHubConversationParser.isObjectID(conversation.headOID), !conversation.nodeID.isEmpty else {
-            return Outcome(succeeded: false, message: ProviderFailure.invalidIdentity.diagnostic)
+            return Outcome(succeeded: false, message: ProviderCommandFailure.invalidIdentity.diagnostic)
         }
         let variables = SubmitVariables(
             pullRequestId: conversation.nodeID, commitOID: conversation.headOID, event: draft.verdict.rawValue,
@@ -194,7 +194,7 @@ public struct PullRequestReviewService: Sendable {
         _ method: PullRequestMergeMethod, conversation: PullRequestConversation, root: URL
     ) async -> Outcome {
         guard GitHubConversationParser.isObjectID(conversation.headOID), !conversation.nodeID.isEmpty else {
-            return Outcome(succeeded: false, message: ProviderFailure.invalidIdentity.diagnostic)
+            return Outcome(succeeded: false, message: ProviderCommandFailure.invalidIdentity.diagnostic)
         }
         let variables = MergeVariables(
             pullRequestId: conversation.nodeID, mergeMethod: method.rawValue, expectedHeadOid: conversation.headOID)

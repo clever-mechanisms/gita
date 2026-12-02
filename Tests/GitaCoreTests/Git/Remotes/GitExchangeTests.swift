@@ -155,7 +155,7 @@ struct GitExchangeTests {
 
     @Test func upstreamsOnlyNameConfiguredRemotes() {
         let text = "main\0origin\0refs/heads/main\nlocal\0.\0refs/heads/main\nloose\0\0\nodd\0origin\0refs/tags/x\n"
-        let upstreams = GitService.branchUpstreams(text, remotes: ["origin"])
+        let upstreams = GitRemoteService.branchUpstreams(text, remotes: ["origin"])
         #expect(upstreams == ["main": GitBranchUpstream(remote: "origin", branch: "main")])
     }
 }

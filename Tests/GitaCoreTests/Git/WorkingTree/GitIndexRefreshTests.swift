@@ -30,9 +30,10 @@ struct IndexRefreshTests {
         let staged = try await git(["diff", "--cached"])
 
         let service = GitService(root: root)
+        let workingTree = await service.workingTree
         _ = try await service.snapshot(limit: 10)
         #expect(await !service.indexRefreshWouldHelp())
-        await service.noteStatus(.seconds(1))
+        workingTree.noteStatus(.seconds(1))
         #expect(await service.indexRefreshWouldHelp())
 
         // Another Git holds the index: leave it alone.
@@ -44,13 +45,13 @@ struct IndexRefreshTests {
         try await service.refreshIndex()
         #expect(try await git(["diff", "--cached"]) == staged)
         // Status got fast: refreshing helped and may run again after the interval.
-        await service.noteStatus(.milliseconds(100))
-        await service.noteStatus(.seconds(1))
+        workingTree.noteStatus(.milliseconds(100))
+        workingTree.noteStatus(.seconds(1))
         #expect(await !service.indexRefreshWouldHelp())
         #expect(await service.indexRefreshWouldHelp(now: .now + .seconds(61)))
         // A refresh after which status is as slow as before did not help: the index is left alone from then on.
         try await service.refreshIndex()
-        await service.noteStatus(.milliseconds(900))
+        workingTree.noteStatus(.milliseconds(900))
         #expect(await !service.indexRefreshWouldHelp(now: .now + .seconds(61)))
     }
 
@@ -60,14 +61,15 @@ struct IndexRefreshTests {
         let root = try Self.repository()
         defer { try? FileManager.default.removeItem(at: root) }
         let service = GitService(root: root)
+        let workingTree = await service.workingTree
         _ = try await service.snapshot(limit: 10)
-        await service.noteStatus(.seconds(1))
+        workingTree.noteStatus(.seconds(1))
         let startedBefore = ContinuousClock.now
         try await service.refreshIndex()
-        await service.noteStatus(.seconds(1), startedAt: startedBefore)
-        #expect(await service.indexRefreshTrial != .useless)
-        await service.noteStatus(.milliseconds(100))
-        #expect(await service.indexRefreshTrial == .allowed)
+        workingTree.noteStatus(.seconds(1), startedAt: startedBefore)
+        #expect(workingTree.index.withLock { $0.trial } != .useless)
+        workingTree.noteStatus(.milliseconds(100))
+        #expect(workingTree.index.withLock { $0.trial } == .allowed)
     }
 
     /// A refresh that fails before Git runs leaves nothing to judge: the next slow status does not count against it.
@@ -76,11 +78,12 @@ struct IndexRefreshTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let service = GitService(root: folder)
-        await service.noteStatus(.seconds(1))
+        let workingTree = await service.workingTree
+        workingTree.noteStatus(.seconds(1))
         await #expect(throws: (any Error).self) { try await service.refreshIndex() }
-        #expect(await service.indexRefreshTrial == .allowed)
-        await service.noteStatus(.seconds(1))
-        #expect(await service.indexRefreshTrial == .allowed)
+        #expect(workingTree.index.withLock { $0.trial } == .allowed)
+        workingTree.noteStatus(.seconds(1))
+        #expect(workingTree.index.withLock { $0.trial } == .allowed)
     }
 
     /// A repository with one commit, made with the system Git.

@@ -105,10 +105,10 @@ struct WalkTipsTests {
         let format = ["log", "--topo-order", "--format=%H %s", "--max-count=50"]
 
         // No commit-graph: Git's own arguments.
-        #expect(try await service.walkRevisions(.all) == ["--all"])
+        #expect(try await service.historyService.walkRevisions(.all) == ["--all"])
 
         try await git(["commit-graph", "write", "--reachable"])
-        let pruned = try await service.walkRevisions(.all)
+        let pruned = try await service.historyService.walkRevisions(.all)
         // HEAD (main) reaches every tag and topic; the orphan branch is the only other independent tip.
         #expect(pruned.count == 2)
         #expect(try await git(format + pruned + ["--"]) == git(format + ["--all", "--"]))
@@ -122,17 +122,17 @@ struct WalkTipsTests {
 
         // Scopes: hidden references and chosen ones walk what Git's own arguments walk.
         let hidden = HistoryScope(hidden: ["refs/heads/pages"])
-        let hiddenWalk = try await git(format + service.walkRevisions(hidden) + ["--"])
+        let hiddenWalk = try await git(format + service.historyService.walkRevisions(hidden) + ["--"])
         #expect(try await hiddenWalk == git(format + hidden.revisions + ["--"]))
         let only = HistoryScope(only: ["refs/heads/topic", "refs/tags/v4"])
-        #expect(try await service.walkRevisions(only).count == 2)
-        let onlyWalk = try await git(format + service.walkRevisions(only) + ["--"])
+        #expect(try await service.historyService.walkRevisions(only).count == 2)
+        let onlyWalk = try await git(format + service.historyService.walkRevisions(only) + ["--"])
         #expect(try await onlyWalk == git(format + only.revisions + ["--"]))
 
         // core.commitGraph=false: Git reads no graph, so neither does the reduction.
         try await git(["config", "core.commitGraph", "false"])
         let other = GitService(root: root)
-        #expect(try await other.walkRevisions(.all) == ["--all"])
+        #expect(try await other.historyService.walkRevisions(.all) == ["--all"])
     }
 
     /// Branch tips with the same commit date, and a commit only another worktree's detached HEAD reaches: the reduced
@@ -175,7 +175,7 @@ struct WalkTipsTests {
         let format = ["log", "--topo-order", "--format=%s"]
         let everything = try await git(format + ["--all", "--"])
         #expect(everything.contains("only in the other worktree"))
-        let reduced = try await service.walkRevisions(.all)
+        let reduced = try await service.historyService.walkRevisions(.all)
         #expect(reduced != ["--all"])
         #expect(try await git(format + reduced + ["--"]) == everything)
         let first = try await service.history(limit: 2, skip: 0)
@@ -264,11 +264,11 @@ struct WalkTipsTests {
         }
         _ = try await git(["commit-graph", "write", "--reachable"])
         let service = GitService(root: root)
-        #expect(try await service.walkRevisions(.all) == ["--all"])
-        #expect(await service.walkTipsUnhelpful?.scope == .all)
+        #expect(try await service.historyService.walkRevisions(.all) == ["--all"])
+        #expect(await service.historyService.walkTipsUnhelpful?.scope == .all)
         // Another scope is reduced on its own merits.
         let one = HistoryScope(only: ["refs/heads/orphan-1"])
-        #expect(try await service.walkRevisions(one).count == 1)
+        #expect(try await service.historyService.walkRevisions(one).count == 1)
         #expect(try await service.history(limit: 400, skip: 0).count == 301)
     }
 }

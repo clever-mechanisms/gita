@@ -10,7 +10,7 @@ enum SafeDirectoryWalk {
     /// false; with `create`, missing ancestors are made.
     static func openParent(root: URL, path: String, create: Bool) throws -> Int32? {
         var descriptor = open(root.path, directoryFlags)
-        guard descriptor >= 0 else { throw GitError.invalidPath }
+        guard descriptor >= 0 else { throw LocalFileError.invalidPath }
         do {
             for component in path.split(separator: "/").dropLast() {
                 guard let next = try openChild(String(component), in: descriptor, create: create) else {
@@ -31,13 +31,13 @@ enum SafeDirectoryWalk {
         var next = openat(parent, name, directoryFlags)
         if next < 0, errno == ENOENT, create {
             guard mkdirat(parent, name, 0o755) == 0 || errno == EEXIST else {
-                throw ConflictFileError.createDirectory
+                throw LocalFileError.createDirectory
             }
             next = openat(parent, name, directoryFlags)
         }
         guard next >= 0 else {
             if errno == ENOENT, !create { return nil }
-            throw GitError.invalidPath
+            throw LocalFileError.invalidPath
         }
         return next
     }

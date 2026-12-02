@@ -242,12 +242,12 @@ struct GitOperationTests {
         let gitDirectory = try await fixture.git(["rev-parse", "--absolute-git-dir"]).text.trimmingCharacters(
             in: .newlines)
         let foundation = URL(fileURLWithPath: gitDirectory).resolvingSymlinksInPath()
-        let physical = try GitService.physicalDirectory(gitDirectory)
+        let physical = try GitRebaseService.physicalDirectory(gitDirectory)
         #expect(physical.path.hasPrefix("/private/"))
         #expect(foundation.path != physical.path)
         #expect(throws: (any Error).self) { _ = try RebaseFiles.directoryIdentity(foundation) }
         _ = try RebaseFiles.directoryIdentity(physical)
-        #expect(throws: (any Error).self) { _ = try GitService.physicalDirectory("relative/path") }
+        #expect(throws: (any Error).self) { _ = try GitRebaseService.physicalDirectory("relative/path") }
     }
 
     @Test func rebaseAbortAndSkipDoNotRewriteOtherRefsOrLeaveSequencerState() async throws {

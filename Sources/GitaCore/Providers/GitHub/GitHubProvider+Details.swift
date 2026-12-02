@@ -5,23 +5,23 @@ extension GitHubProvider {
     func pullRequestDetails(
         root: URL, target: ProviderTarget, repository: GitHubRepository, number: Int, as account: GitHubAccountUse
     ) async
-        -> ProviderDetailReport
+        -> ProviderDetailRead<PullRequestDetail>
     {
-        let response: Result<GitHubPullRequestDetailParser.Envelope, ProviderFailure> = await graphQL(
+        let response: Result<GitHubPullRequestDetailParser.Envelope, ProviderCommandFailure> = await graphQL(
             GitHubQueries.pullRequestDetail, repository: repository, variables: ["-F", "number=\(number)"],
             as: account, root: root)
         let parsed = response.flatMap { envelope in
             Result { try GitHubPullRequestDetailParser.detail(envelope, repository: repository, number: number) }
-                .mapError { _ in ProviderFailure.unverified(.gh) }
+                .mapError { _ in ProviderCommandFailure.unverified(.gh) }
         }
         switch parsed {
-        case .failure(let failure): return ProviderDetailReport(target: target, failure: failure)
+        case .failure(let failure): return ProviderDetailRead(target: target, failure: failure)
         case .success(let parsed):
             let value = parsed.value
             let partial =
                 parsed.partial || value.checks.hasMore || value.reviews.hasMore || value.requestedReviewers.hasMore
-            return ProviderDetailReport(
-                target: target, content: .pullRequest(value), status: partial ? .partial : .connected,
+            return ProviderDetailRead(
+                target: target, content: value, status: partial ? .partial : .connected,
                 diagnostic: partial
                     ? String(
                         localized: """
@@ -34,7 +34,7 @@ extension GitHubProvider {
     func workflowDetails(
         root: URL, target: ProviderTarget, repository: GitHubRepository, runID: Int64, attempt: Int,
         as account: GitHubAccountUse
-    ) async -> ProviderDetailReport {
+    ) async -> ProviderDetailRead<WorkflowRunDetail> {
         let arguments = [
             "run", "view", String(runID), "--repo", "github.com/" + repository.nameWithOwner, "--attempt",
             String(attempt), "--json", GitHubQueries.runDetailFields,
@@ -43,10 +43,10 @@ extension GitHubProvider {
             .gh(arguments, as: account, configDirectories: configDirectories), in: root
         ).flatMap { data in
             Result { try GitHubWorkflowParser.run(data, repository: repository, runID: runID, attempt: attempt) }
-                .mapError { _ in ProviderFailure.unverified(.gh) }
+                .mapError { _ in ProviderCommandFailure.unverified(.gh) }
         }
         switch response {
-        case .failure(let failure): return ProviderDetailReport(target: target, failure: failure)
+        case .failure(let failure): return ProviderDetailRead(target: target, failure: failure)
         case .success(let run):
             return await withJobs(run, root: root, target: target, repository: repository, as: account)
         }
@@ -56,7 +56,7 @@ extension GitHubProvider {
     private func withJobs(
         _ run: WorkflowRunDetail, root: URL, target: ProviderTarget, repository: GitHubRepository,
         as account: GitHubAccountUse
-    ) async -> ProviderDetailReport {
+    ) async -> ProviderDetailRead<WorkflowRunDetail> {
         let endpoint =
             "repos/\(repository.nameWithOwner)/actions/runs/\(run.runID)/attempts/\(run.attempt)/jobs?per_page=50&page=1"
         var detail = run
@@ -65,22 +65,22 @@ extension GitHubProvider {
             configDirectories: configDirectories)
         switch await executor.execute(jobs, in: root) {
         case .failure(let failure) where failure.status == .cancelled:
-            return ProviderDetailReport(target: target, failure: failure)
+            return ProviderDetailRead(target: target, failure: failure)
         case .failure(let failure):
-            return ProviderDetailReport(
-                target: target, content: .workflowRun(detail), status: .partial,
+            return ProviderDetailRead(
+                target: target, content: detail, status: .partial,
                 diagnostic: String(localized: "Jobs are unavailable. \(failure.diagnostic)"))
         case .success(let data):
             guard let jobs = try? GitHubWorkflowParser.jobs(data, run: run) else {
-                return ProviderDetailReport(
-                    target: target, content: .workflowRun(detail), status: .partial,
+                return ProviderDetailRead(
+                    target: target, content: detail, status: .partial,
                     diagnostic: String(
                         localized: "GitHub returned jobs that could not be verified for this run attempt."))
             }
             detail.jobs = jobs
             let partial = jobs.hasMore || jobs.items.contains(where: \.stepsTruncated)
-            return ProviderDetailReport(
-                target: target, content: .workflowRun(detail), status: partial ? .partial : .connected,
+            return ProviderDetailRead(
+                target: target, content: detail, status: partial ? .partial : .connected,
                 diagnostic: partial
                     ? String(
                         localized:

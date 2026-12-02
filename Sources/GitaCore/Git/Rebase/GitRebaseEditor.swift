@@ -51,24 +51,6 @@ struct RebaseManifest: Codable, Sendable {
     let commentPrefix: String
 }
 
-/// A file that names a rebase session by id: the pending pointer before Git starts, the marker while it runs.
-protocol RebaseSessionPointer {
-    var id: String { get }
-}
-
-struct RebaseMarker: Codable, Sendable, RebaseSessionPointer {
-    let version: Int
-    let id: String
-    let manifestDigest: String
-    let rebaseIdentity: String
-}
-
-struct RebasePending: Codable, RebaseSessionPointer {
-    let version: Int
-    let id: String
-    let manifestDigest: String
-}
-
 struct RebaseInstruction: Equatable {
     let action: GitRebaseAction
     let commitID: String

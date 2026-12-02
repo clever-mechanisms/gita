@@ -31,57 +31,7 @@ public struct GitHubRemote: Sendable, Hashable {
     public static func host(of remote: String) -> String? { RemoteAddress(remote)?.host }
 }
 
-/// Where a Git remote points, split into the parts the GitHub check needs. Pure string work; a password in the URL is
-/// never kept.
-struct RemoteAddress: Equatable {
-    enum Transport: Equatable { case web, ssh }
-
-    let transport: Transport
-    let host: String
-    let user: String?
-    let path: String
-
-    private static let webSchemes: Set<String> = ["https", "http", "git"]
-    private static let sshSchemes: Set<String> = ["ssh", "git+ssh", "ssh+git"]
-
-    init?(_ remote: String) {
-        guard !remote.isEmpty, !remote.contains(where: { $0.isWhitespace || $0.isNewline }) else { return nil }
-        if remote.contains("://") {
-            guard let url = URLComponents(string: remote), let scheme = url.scheme?.lowercased(),
-                let host = url.host, !host.isEmpty, url.query == nil, url.fragment == nil
-            else { return nil }
-            if Self.webSchemes.contains(scheme) {
-                transport = .web
-            } else if Self.sshSchemes.contains(scheme) {
-                transport = .ssh
-            } else {
-                return nil
-            }
-            self.host = host.lowercased()
-            // A URL carrying a password (a token) gives no hint: nothing from it is used but host and path.
-            user = url.password == nil ? url.user : nil
-            path = Self.trimmed(url.path)
-            return
-        }
-        // scp-like `[user@]host:path`; a local path has no colon before its first slash.
-        guard !remote.hasPrefix("/"), !remote.hasPrefix("."), !remote.hasPrefix("~"),
-            let colon = remote.firstIndex(of: ":")
-        else { return nil }
-        let authority = remote[..<colon]
-        guard !authority.contains("/") else { return nil }
-        let parts = authority.split(separator: "@", maxSplits: 1, omittingEmptySubsequences: false)
-        guard let host = parts.last, !host.isEmpty else { return nil }
-        transport = .ssh
-        self.host = host.lowercased()
-        user = parts.count == 2 ? String(parts[0]) : nil
-        path = Self.trimmed(String(remote[remote.index(after: colon)...]))
-    }
-
-    private static func trimmed(_ path: String) -> String {
-        let value = String(path.drop(while: { $0 == "/" }))
-        return value.hasSuffix(".git") ? String(value.dropLast(4)) : value
-    }
-
+extension RemoteAddress {
     /// github.com itself, or GitHub's SSH-over-443 endpoint.
     var isGitHubHost: Bool { Self.isGitHub(host, transport: transport) }
 
@@ -103,18 +53,37 @@ struct RemoteAddress: Equatable {
 }
 
 /// Turns a remote into a `GitHubRemote`, asking `ssh -G` (configuration only, no network) what an SSH alias
-/// resolves to. Nothing is cached: `~/.ssh/config` can change at any time and the answer costs one local process.
+/// resolves to. Each request reads the current configuration.
 public struct GitHubRemoteResolver: Sendable {
     let ssh: SSHHostResolver
 
     public init(runner: any CommandRunning = CommandRunner()) { ssh = SSHHostResolver(runner: runner) }
 
     public func resolve(_ remote: String?) async -> GitHubRemote? {
-        guard let remote, let address = RemoteAddress(remote) else { return nil }
+        var aliases: [String: Bool] = [:]
+        return await resolve(remote.flatMap(RemoteAddress.init), aliases: &aliases)
+    }
+
+    /// The primary identity and named remotes for one snapshot share SSH lookups. Each path and
+    /// transport is still validated independently, even when two remotes spell their host alike.
+    func resolveAll(_ primary: RemoteAddress?, urls: [String: String]) async -> HostedRemotes<GitHubRemote> {
+        var aliases: [String: Bool] = [:]
+        var result = HostedRemotes(primary: await resolve(primary, aliases: &aliases))
+        for (name, url) in urls where await resolve(RemoteAddress(url), aliases: &aliases) != nil {
+            result.names.insert(name)
+        }
+        return result
+    }
+
+    private func resolve(_ address: RemoteAddress?, aliases: inout [String: Bool]) async -> GitHubRemote? {
+        guard let address else { return nil }
         if let direct = GitHubRemote(address: address) { return direct }
-        guard address.mayBeGitHubAlias, let repository = GitHubRepository(path: address.path),
-            let host = await ssh.hostName(of: address.host), RemoteAddress.isGitHub(host, transport: .ssh)
-        else { return nil }
+        guard address.mayBeGitHubAlias, let repository = GitHubRepository(path: address.path) else { return nil }
+        if aliases[address.host] == nil {
+            let host = await ssh.hostName(of: address.host)
+            aliases[address.host] = host.map { RemoteAddress.isGitHub($0, transport: .ssh) } ?? false
+        }
+        guard aliases[address.host] == true else { return nil }
         return GitHubRemote(repository: repository, loginHint: nil, sshAlias: address.host)
     }
 }

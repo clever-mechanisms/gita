@@ -26,24 +26,7 @@ enum GitHubAccountCommand {
     }
 }
 
-/// One provider CLI invocation: the program, its arguments and environment, and the GitHub account it runs as.
-struct ProviderCommand: Sendable {
-    var tool: ProviderTool
-    var executable: String
-    var arguments: [String]
-    var environment: ChildEnvironmentPolicy
-    /// Set for a `gita-gh` command: its exit 78 means this account is not signed in.
-    var account: GitHubAccountID?
-    /// Set when a named `GH_CONFIG_DIR` profile could not be resolved; executor fails immediately as signed out.
-    var missingProfile = false
-
-    init(_ tool: ProviderTool, _ arguments: [String]) {
-        self.tool = tool
-        executable = tool.executable
-        self.arguments = arguments
-        environment = tool.environment
-    }
-
+extension ProviderCommand {
     /// `gh` as `account`: unchanged for the active account, through `gita-gh` for a named one.
     static func gh(
         _ arguments: [String], as account: GitHubAccountUse,
@@ -54,12 +37,18 @@ struct ProviderCommand: Sendable {
         let id = GitHubAccountID(login, profile: profile)
         command.executable = GitHubAccountCommand.shell
         command.arguments = GitHubAccountCommand.arguments(login: login, gh: arguments)
-        command.account = id
+        command.exitFailure = { code in
+            switch code {
+            case GitHubAccountCommand.signedOutExit: .signedOut(id)
+            case GitHubAccountCommand.notInstalledExit: .notInstalled(.gh)
+            default: nil
+            }
+        }
         var added: [String: String] = [:]
         if let profile {
             guard let resolved = configDirectories.resolve(profile), GitHubConfigDirectories.isValidPath(resolved)
             else {
-                command.missingProfile = true
+                command.preflightFailure = .signedOut(id)
                 command.environment = .tool(removing: GitHubAccountCommand.removedVariables)
                 return command
             }

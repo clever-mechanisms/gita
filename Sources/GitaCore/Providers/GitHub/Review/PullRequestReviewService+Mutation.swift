@@ -27,7 +27,8 @@ extension PullRequestReviewService {
         } else {
             let accounts = (try? await GitHubAccounts.list(executor, root: root, configDirectories: .none)) ?? []
             guard let resolved = GitHubAccounts.writer(viewer, among: accounts) else {
-                return Outcome(succeeded: false, message: ProviderFailure.signedOut(GitHubAccountID(viewer)).diagnostic)
+                return Outcome(
+                    succeeded: false, message: ProviderCommandFailure.signedOut(GitHubAccountID(viewer)).diagnostic)
             }
             account = resolved
         }

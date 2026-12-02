@@ -103,7 +103,7 @@ struct RemoteLookupTests {
             "origin\tgit@github.com:o/r.git (fetch)\norigin\tgit@github.com:o/r.git (push)\n"
             + "my.fork\thttps://gitlab.com/x (fetch)\norigin\thttps://other (fetch)\n"
             + "\tmissing-name (fetch)\nnotab (fetch)\n"
-        let urls = GitService.remoteURLs(fromRemoteList: text)
+        let urls = GitRemoteService.remoteURLs(fromRemoteList: text)
         #expect(urls == ["origin": "git@github.com:o/r.git", "my.fork": "https://gitlab.com/x"])
         #expect(GitHubRemote.host(of: "git@github-sqligrp:o/r.git") == "github-sqligrp")
         #expect(GitHubRemote.host(of: "/local/path") == nil)

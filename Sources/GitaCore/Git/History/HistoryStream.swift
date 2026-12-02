@@ -5,7 +5,7 @@ import Foundation
 /// walks every commit already shown once more and pays the start-up again; this walk instead stops on its full pipe
 /// and goes on when the next page is read (Linux: about 100 ms a page before, the parsing alone after).
 ///
-/// One page is read at a time, by `GitService` (an actor), on a thread of its own; nothing else touches the stream.
+/// One page is read at a time, by `GitHistoryService`, on a thread of its own; nothing else touches the stream.
 /// It ends when the history ends, a read fails or is cancelled, or `close()` is called.
 final class HistoryStream: @unchecked Sendable {
     /// Where the walk is. Only a streaming walk serves further pages.
@@ -181,7 +181,7 @@ final class HistoryStream: @unchecked Sendable {
         switch child.termination {
         case .exited(0)?: return
         case let termination?:
-            throw GitService.failure(CommandResult(stdout: Data(), stderr: errors, exitCode: termination.code))
+            throw GitExecutor.failure(CommandResult(stdout: Data(), stderr: errors, exitCode: termination.code))
         case nil: throw CommandError.ioFailed(ECHILD)
         }
     }

@@ -16,7 +16,7 @@ struct GitBranchDatesTests {
     }
 
     @Test func linesWithoutADateAreLeftOut() {
-        let dates = GitService.branchDates("refs/heads/a\u{0}100\nrefs/heads/b\u{0}\nbroken\n\u{0}5\n")
+        let dates = GitReferenceService.branchDates("refs/heads/a\u{0}100\nrefs/heads/b\u{0}\nbroken\n\u{0}5\n")
         #expect(dates == ["refs/heads/a": Date(timeIntervalSince1970: 100)])
     }
 }

@@ -30,20 +30,12 @@ struct GitHubGraphQLEnvelope<Repository: Decodable & Sendable>: Decodable, Senda
 
     /// Why GitHub did not show the repository to this account, from the errors' types; nil when the repository came
     /// back or the errors are of another kind.
-    var accessProblem: GitHubAccessProblem? {
+    var accessProblem: ProviderAccessProblem? {
         guard repository == nil else { return nil }
         if errors.contains(where: { $0.type == "FORBIDDEN" && $0.mentionsSAML }) { return .ssoRequired }
         if errors.contains(where: { $0.type == "NOT_FOUND" || $0.type == "FORBIDDEN" }) { return .notVisible }
         return nil
     }
-}
-
-/// Why a repository is hidden from the account that asked: another signed-in account may see it.
-enum GitHubAccessProblem: Sendable, Hashable {
-    /// GitHub answered "not found" or "forbidden".
-    case notVisible
-    /// The organization requires this account to authorize single sign-on first.
-    case ssoRequired
 }
 
 struct GitHubActor: Decodable, Sendable {

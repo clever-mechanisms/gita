@@ -32,3 +32,15 @@ struct GitHubRepository: Sendable, Hashable {
             && ProviderValidation.consists(part, of: ProviderValidation.slugCharacters)
     }
 }
+
+extension ProviderTarget {
+    /// The `sourceID` of the GitHub repository a pull request or workflow run belongs to (the key its account is
+    /// stored under); nil for a deployment or an invalid name.
+    public var githubSourceID: String? {
+        switch self {
+        case .pullRequest(let repository, _), .workflowRun(let repository, _, _):
+            GitHubRepository(nameWithOwner: repository)?.sourceID
+        case .deployment: nil
+        }
+    }
+}

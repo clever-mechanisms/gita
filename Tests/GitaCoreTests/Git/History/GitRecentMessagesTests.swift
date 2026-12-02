@@ -49,8 +49,8 @@ struct GitRecentMessagesTests {
         let messages = try await fixture.service.recentCommitMessages()
         #expect(messages.map(\.subject) == ["Without email"])
 
-        #expect(GitService.parseRecentMessages(Data(), limit: 10).isEmpty)
-        #expect(GitService.parseRecentMessages(Data("Subject\0Body\u{1e}".utf8), limit: 0).isEmpty)
-        #expect(GitService.parseRecentMessages(Data("Missing nul\u{1e}".utf8), limit: 10).isEmpty)
+        #expect(GitHistoryService.parseRecentMessages(Data(), limit: 10).isEmpty)
+        #expect(GitHistoryService.parseRecentMessages(Data("Subject\0Body\u{1e}".utf8), limit: 0).isEmpty)
+        #expect(GitHistoryService.parseRecentMessages(Data("Missing nul\u{1e}".utf8), limit: 10).isEmpty)
     }
 }
