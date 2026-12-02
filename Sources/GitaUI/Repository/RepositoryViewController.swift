@@ -11,6 +11,7 @@ import GitaCore
 @MainActor
 final class RepositoryViewController: NSViewController {
     let model: AppModel
+    let alerts: AlertPresenter
     /// The app-level actions (tabs, prompts): the app delegate, or what a test records.
     weak var commands: (any RepositoryCommands)?
     /// The target of the buttons and menu items that send the app's own actions (Open, Clone, Switch Branch,
@@ -43,7 +44,6 @@ final class RepositoryViewController: NSViewController {
     var amendLoad = 0
     /// Paths unstaged from HEAD while Amend was armed, restored to HEAD if Amend is explicitly unchecked.
     var amendUnstagedPaths: Set<String> = []
-    var renderedAmendStaging = AmendStaging.off
     let providerPage = ProviderPageView()
     let prWorkspace = PullRequestReviewWorkspaceView()
     let toolHost = RepositoryToolHost()
@@ -90,9 +90,6 @@ final class RepositoryViewController: NSViewController {
     var lastPageSection = Section.history
     /// The sidebar row chosen for a reference that is not the focused one (cleared by any other navigation).
     var sidebarSelection: SidebarSelection?
-    var renderedChanges: [FileChange] = []
-    /// Local Changes were shown at least once (`renderedChanges` holds what they showed).
-    var hasRenderedChanges = false
     var renderedFilesRevision = -1
     var scrollMemory = HistoryScrollMemory()
     var mergedCache = MergedCommitCache()
@@ -123,8 +120,9 @@ final class RepositoryViewController: NSViewController {
         return await self.model.providerDetails(for: item, target: target, forceRefresh: force)
     }
 
-    init(model: AppModel, commands: (any RepositoryCommands)? = nil) {
+    init(model: AppModel, commands: (any RepositoryCommands)? = nil, alerts: AlertPresenter? = nil) {
         self.model = model
+        self.alerts = alerts ?? (model.errorReporter as? AlertPresenter) ?? .shared
         self.commands = commands
         sidebarView = RepositorySidebarView(state: .shared(model.defaults))
         filePane = FilePaneView(defaults: model.defaults)

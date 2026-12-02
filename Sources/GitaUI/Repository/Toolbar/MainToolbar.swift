@@ -248,7 +248,7 @@ final class MainToolbar {
         let summary = WindowAgents.shared.summary
         let working = WindowAgents.shared.sessions.filter { $0.state == .working }
         let workingTool = (working.first { !$0.isSubagent } ?? working.first)?.tool
-        let paneShown = RepositoryViewController.agentsPaneShown
+        let paneShown = Preference.agentsPaneShown.bool()
         let activity = Self.activity(model)
         let sync = Self.syncState(for: model)
         let parts: [String] = [

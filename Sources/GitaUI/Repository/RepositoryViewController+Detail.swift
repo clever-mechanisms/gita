@@ -84,12 +84,7 @@ extension RepositoryViewController {
         if isChanges {
             let changes = model.snapshot?.changes ?? []
             let amendStaging = model.amendStaging
-            if !hasRenderedChanges || renderedChanges != changes || renderedAmendStaging != amendStaging {
-                hasRenderedChanges = true
-                renderedChanges = changes
-                renderedAmendStaging = amendStaging
-                filePane.showChanges(changes, amendStaging: amendStaging)
-            }
+            filePane.showChangesIfNeeded(changes, amendStaging: amendStaging)
             updateCleanTreeContext()
         } else if renderedFilesRevision != model.filesRevision {
             renderedFilesRevision = model.filesRevision

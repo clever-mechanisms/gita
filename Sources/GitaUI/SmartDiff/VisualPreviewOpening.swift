@@ -25,17 +25,22 @@ extension PartsButton {
     }
 }
 
-extension RepositoryViewController: VisualPreviewOpening {
+@MainActor
+protocol ToolPageHost: VisualPreviewOpening {
+    var previewContext: VercelContext? { get }
+    func showVisualPreview(_ pair: VisualPreviewPair)
+}
+
+extension ToolPageHost {
     func openVisualPreviewDiff(for deployment: DeploymentDetail) {
-        let vercelContext = model.reports.first(where: { $0.provider == .vercel })?.vercel
         if let pair = SmartDiffFacade.shared.resolvePreviewPair(
-            vercelContext: vercelContext, previewDeployment: deployment)
+            vercelContext: previewContext, previewDeployment: deployment)
         {
-            openToolPage(.visualPreviewDiff(pair: pair, initialRoute: "/"))
+            showVisualPreview(pair)
         } else if let previewURL = Deck.safeWebURL(deployment.previewURL) {
             let pair = VisualPreviewPair(
                 productionURL: previewURL, previewURL: previewURL, title: deployment.projectName)
-            openToolPage(.visualPreviewDiff(pair: pair, initialRoute: "/"))
+            showVisualPreview(pair)
         }
     }
 }

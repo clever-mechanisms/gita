@@ -32,11 +32,3 @@ struct HistoryLayoutInput: Sendable {
         return (layout, folding)
     }
 }
-
-extension HistoryLayout {
-    /// The row of the shown merge that folds `row` away, nil when `row` is shown.
-    func hidingRow(of row: Int) -> Int? {
-        guard hiddenBy.indices.contains(row), hiddenBy[row] >= 0 else { return nil }
-        return Int(hiddenBy[row])
-    }
-}

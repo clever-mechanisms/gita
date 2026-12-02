@@ -5,7 +5,7 @@ import GitaCore
 @MainActor
 enum ToolbarMenus {
     static func repository(
-        model: AppModel, snapshot: RepositorySnapshot, commands: (any RepositoryCommands)?,
+        model: AppModel, snapshot: RepositorySnapshot, commands: (any ToolbarMenuCommands)?,
         showAgentsPane: @escaping @MainActor () -> Void = {}
     ) -> NSMenu {
         let menu = NSMenu()

@@ -14,7 +14,7 @@ final class TerminalView: NSView, WKNavigationDelegate {
     /// The look the page has now.
     private(set) var look: TerminalAppearance
     private let defaults: UserDefaults
-    private let observations = NotificationObservations()
+    private var preferenceObserver: NSObjectProtocol?
     /// Focus was asked for before the page was up; it is given once it is.
     private var wantsFocus = false
 
@@ -38,7 +38,11 @@ final class TerminalView: NSView, WKNavigationDelegate {
         super.init(frame: .zero)
         paintBackground()
         // The theme, Terminal colours or a shortcut changed in Settings.
-        observations.observe(.gitaPreferenceChanged) { [weak self] in self?.restyle() }
+        preferenceObserver = NotificationCenter.default.addObserver(
+            forName: .gitaPreferenceChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.restyle() }
+        }
         // Hidden until its page has drawn: a web view is white before then, the terminal's background shows instead.
         webView.isHidden = true
         webView.navigationDelegate = self
@@ -51,6 +55,10 @@ final class TerminalView: NSView, WKNavigationDelegate {
 
     @available(*, unavailable)
     required init?(coder _: NSCoder) { fatalError("TerminalView is built in code") }
+
+    isolated deinit {
+        if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) }
+    }
 
     /// Puts the keyboard in the terminal (once its page is up).
     func focus() {

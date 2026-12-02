@@ -5,7 +5,7 @@ import Foundation
 /// its `Workspace.sessionKey`.
 struct RepositoryTabSession: Codable, Equatable {
     /// Where the first workspace's tabs are saved (the only session before workspaces existed).
-    static let defaultsKey = "repositoryTabSession"
+    static let defaultsKey = Workspace.firstSessionKey
     /// A tab group as saved: its members by repository path.
     struct SavedGroup: Codable, Equatable {
         var id: String

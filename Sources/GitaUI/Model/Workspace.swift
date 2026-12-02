@@ -7,6 +7,7 @@ struct Workspace: Codable, Equatable, Identifiable {
     /// The workspace every installation starts with. It keeps the settings keys used before workspaces existed, so
     /// the tabs and recent repositories of an earlier version are its own.
     static let firstID = "default"
+    static let firstSessionKey = "repositoryTabSession"
 
     let id: String
     /// nil for the first workspace until it is given a name.
@@ -14,7 +15,7 @@ struct Workspace: Codable, Equatable, Identifiable {
 
     var title: String { name ?? String(localized: "Default") }
     /// Where its tabs are saved.
-    var sessionKey: String { Self.key(RepositoryTabSession.defaultsKey, id) }
+    var sessionKey: String { Self.key(Self.firstSessionKey, id) }
     /// Where its recently opened repositories are saved.
     var recentKey: String { Self.key(Preference.recentRepositories.rawValue, id) }
 

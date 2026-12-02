@@ -49,15 +49,13 @@ enum ControlPlaneViews {
         path.stroke()
     }
 
-    static func repoColor(_ repo: WorkspaceRepository) -> NSColor {
-        if let raw = repo.tabColorRawValue, let tab = TabColor(rawValue: raw) { return Theme.tabColor(tab) }
-        return Style.graphColors[max(0, repo.colorIndex) % Style.graphColors.count]
-    }
-
-    static func repoLabel(_ repo: WorkspaceRepository) -> NSStackView {
+    static func repoLabel(_ repo: WorkspaceRepository, tabColor: (String) -> NSColor?) -> NSStackView {
+        let color =
+            repo.tabColorRawValue.flatMap(tabColor)
+            ?? Style.graphColors[max(0, repo.colorIndex) % Style.graphColors.count]
         let name = Deck.label(repo.name, font: Theme.bodyEmphasis)
         name.toolTip = repo.name
-        return Deck.hstack([Deck.icon("circle.fill", size: 12, color: repoColor(repo)), name])
+        return Deck.hstack([Deck.icon("circle.fill", size: 12, color: color), name])
     }
 }
 

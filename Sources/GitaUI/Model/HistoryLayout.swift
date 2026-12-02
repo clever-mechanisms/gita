@@ -25,6 +25,12 @@ struct HistoryLayout: Sendable {
     var folding: Folding?
     static let empty = Self()
 
+    /// The row of the shown merge that folds `row` away, nil when `row` is shown.
+    func hidingRow(of row: Int) -> Int? {
+        guard hiddenBy.indices.contains(row), hiddenBy[row] >= 0 else { return nil }
+        return Int(hiddenBy[row])
+    }
+
     /// Whether this layout is still right for `count` loaded commits laid out with `folding`.
     func describes(_ count: Int, folding: Folding?) -> Bool {
         index.count == count && self.folding == folding && graph.count == (isCollapsed ? shown.count : count)

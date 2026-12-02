@@ -5,8 +5,9 @@ import GitaCore
 extension RepositoryViewController {
     func update(_ change: AppModel.Change) {
         guard isViewLoaded else { return }
+        let wasUpdating = updating
         updating = true
-        defer { updating = false }
+        defer { updating = wasUpdating }
         switch change {
         case .banner:
             syncContentBanner()

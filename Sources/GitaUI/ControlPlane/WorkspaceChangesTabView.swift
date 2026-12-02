@@ -58,7 +58,7 @@ final class WorkspaceChangesTabView: NSView {
             error ?? Self.summary(value), font: Theme.caption, color: error == nil ? Theme.secondaryText : Theme.failure
         )
         detail.toolTip = detail.stringValue
-        let details = Deck.vstack([Self.heading(value), detail])
+        let details = Deck.vstack([heading(value), detail])
         let busy = presenter.stagingRepositories.contains(repo.id)
         let stage = ControlPlaneViews.action(
             busy ? String(localized: "Staging…") : String(localized: "Stage All"), symbol: "plus.circle",
@@ -69,13 +69,13 @@ final class WorkspaceChangesTabView: NSView {
         return Deck.hstack([details, Deck.spacer(), stage])
     }
 
-    private static func heading(_ value: WorkspaceRepoChanges) -> NSView {
+    private func heading(_ value: WorkspaceRepoChanges) -> NSView {
         let branch = value.branch ?? String(localized: "Detached HEAD")
         let palette = Deck.pillColors(.head)
         let pill = ControlPlaneBadge(
             branch, symbol: "arrow.triangle.branch", fill: palette.fill, text: palette.text, border: palette.border,
             font: Theme.mono)
-        var views: [NSView] = [ControlPlaneViews.repoLabel(value.repository), pill]
+        var views: [NSView] = [ControlPlaneViews.repoLabel(value.repository, tabColor: presenter.tabColor), pill]
         var tracking: [String] = []
         if value.ahead > 0 { tracking.append(String(localized: "↑ \(value.ahead)")) }
         if value.behind > 0 { tracking.append(String(localized: "↓ \(value.behind)")) }

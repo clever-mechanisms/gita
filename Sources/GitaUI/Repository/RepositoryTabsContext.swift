@@ -7,5 +7,3 @@ protocol RepositoryTabsContext: AnyObject {
     var openRepositories: [URL] { get }
     var loadingCheckouts: Set<String> { get }
 }
-
-extension RepositoryTabsController: RepositoryTabsContext {}

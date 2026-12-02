@@ -3,7 +3,7 @@ import GitaCore
 
 /// Each tab owns its model and keeps the same repository view while inactive.
 @MainActor
-final class RepositoryTabsController: NSViewController {
+final class RepositoryTabsController: NSViewController, RepositoryTabsContext {
     let environment: RepositoryTabsEnvironment
     /// Order, groups and selection; `tabsByID` holds the tabs themselves.
     var list = TabList<UUID>()

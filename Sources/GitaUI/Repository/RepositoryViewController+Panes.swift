@@ -216,7 +216,6 @@ extension RepositoryViewController {
     // MARK: Agents pane
 
     /// Shown in every window and tab once opened, until closed again (remembered across launches).
-    static var agentsPaneShown: Bool { Preference.agentsPaneShown.bool() }
     var agentsPaneShown: Bool {
         get { Preference.agentsPaneShown.bool(model.defaults) }
         set { model.defaults.set(newValue, forKey: Preference.agentsPaneShown.rawValue) }
