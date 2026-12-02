@@ -131,7 +131,7 @@ final class AppModel {
         return id
     }
     func removeObserver(_ id: UUID) { observers[id] = nil }
-    func emit(_ change: Change) { for observer in Array(observers.values) { observer(change) } }
+    func emit(_ change: Change) { for observer in observers.values { observer(change) } }
 
     var events: [ActivityEvent] { activity.events }
     func log(_ title: String, _ detail: String = "", failed: Bool = false) {

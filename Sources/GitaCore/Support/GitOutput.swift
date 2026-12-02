@@ -24,7 +24,16 @@ package enum GitOutput {
 
     /// NUL-separated fields, decoded as UTF-8 (lossy; for display data).
     package static func nulFields(_ data: Data) -> [String] {
-        data.split(separator: nul, omittingEmptySubsequences: false).map { String(decoding: $0, as: UTF8.self) }
+        data.withUnsafeBytes { bytes in
+            var fields: [String] = []
+            var start = bytes.startIndex
+            for index in bytes.indices where bytes[index] == nul {
+                fields.append(String(decoding: bytes[start..<index], as: UTF8.self))
+                start = index + 1
+            }
+            fields.append(String(decoding: bytes[start...], as: UTF8.self))
+            return fields
+        }
     }
 
     /// Byte equality: String equality would treat canonically equivalent spellings as equal.

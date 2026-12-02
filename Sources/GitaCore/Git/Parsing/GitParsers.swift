@@ -37,7 +37,8 @@ enum GitParsers {
     }
 
     static func decorations(_ field: String) -> [String] {
-        field.components(separatedBy: decorationSeparator).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard !field.isEmpty else { return [] }
+        return field.components(separatedBy: decorationSeparator).map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
     }
 

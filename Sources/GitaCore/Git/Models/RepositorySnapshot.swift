@@ -1,6 +1,8 @@
 import Foundation
 
 public struct GitRepositorySnapshot<Remote: Sendable & Equatable>: Sendable, Equatable {
+    /// First so reading the specialized remote needs no generic field-offset lookup.
+    var hostedRemotes = HostedRemotes<Remote>()
     public var root: URL
     /// The checked-out branch's name; nil while HEAD is detached: then there is no branch to push,
     /// compare or open a pull request for (its label is `localizedBranch`).
@@ -14,7 +16,6 @@ public struct GitRepositorySnapshot<Remote: Sendable & Equatable>: Sendable, Equ
     public var worktrees: [GitWorktree]
     public var stashes: [GitStash]
     public var remoteURL: String?
-    var hostedRemotes = HostedRemotes<Remote>()
     /// Every configured remote's URL by remote name, as configured (display form, no credentials).
     public var remoteURLs: [String: String] = [:]
     public var gitDirectory: URL
