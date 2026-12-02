@@ -234,7 +234,7 @@ struct PullRequestReviewWindowTests {
         first.state.draft.body = "Unsent"
         #expect(PullRequestReviewController.review(ReviewTestRunner.item, root: root, service: service) === first)
         #expect(first.state.draft.body == "Unsent")
-        let row = ProviderDisclosureRow(item: ReviewTestRunner.item)
+        let row = ProviderDisclosureRow(item: ReviewTestRunner.item, actions: .standard)
         row.makeReview = { _ in first.reviewView }
         row.setExpanded(true)
         #expect(first.reviewView.superview != nil)
@@ -303,7 +303,7 @@ struct PullRequestReviewWindowTests {
         var item = ReviewTestRunner.item
         item.target = .workflowRun(repository: "org/repo", runID: 1, attempt: 1)
         #expect(PullRequestReviewController.review(item, root: URL(fileURLWithPath: "/tmp")) == nil)
-        let row = ProviderDisclosureRow(item: ReviewTestRunner.item)
+        let row = ProviderDisclosureRow(item: ReviewTestRunner.item, actions: .standard)
         #expect(buttons(row, String(localized: "Review Changes…")).isEmpty, "the review is in the row itself")
         #expect(row.pullRequestReviewOpener == nil)
         #expect(ReviewSidebarFacts.folder("app/[locale]/guides/page.tsx") == "guides")

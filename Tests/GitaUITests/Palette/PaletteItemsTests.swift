@@ -46,7 +46,7 @@ struct PaletteItemsTests {
         ) { _ in true }
         #expect(skipped.map(\.title) == ["Pull"])
         #expect(PaletteItems.shortcut(of: NSMenuItem()).isEmpty)
-        #expect(PaletteItems.commandTitle("Settings…") == "Settings")
+        #expect(PaletteCommandDescriptor.commandTitle("Settings…") == "Settings")
     }
 
     @Test func systemMenuExtrasAreNotCommands() {

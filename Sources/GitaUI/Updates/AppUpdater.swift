@@ -147,6 +147,8 @@ final class AppUpdater: NSObject, UpdateControlling {
         super.init()
     }
 
+    isolated deinit { driverObservation?.cancel() }
+
     /// Starts Sparkle once on official signed Developer ID builds; never starts in dev, test, or headless runs.
     /// Runs the `codesign` team-ID check off the main actor so launch never blocks the UI thread.
     @discardableResult

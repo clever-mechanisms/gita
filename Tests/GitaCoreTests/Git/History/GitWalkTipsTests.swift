@@ -205,18 +205,18 @@ struct WalkTipsTests {
         _ = try await service.history(limit: 10, skip: 0)
         // A fast walk: nothing to build.
         #expect(await !service.commitGraphWouldHelp())
-        await service.noteWalk(.seconds(2))
+        await service.historyService.noteWalk(.seconds(2))
         #expect(await service.commitGraphWouldHelp())
         try await service.buildCommitGraph()
         let graph = root.appendingPathComponent(".git/objects/info/commit-graph")
         #expect(FileManager.default.fileExists(atPath: graph.path))
-        await service.noteWalk(.seconds(2))
+        await service.historyService.noteWalk(.seconds(2))
         #expect(await !service.commitGraphWouldHelp())
         #expect(try await service.history(limit: 10, skip: 0).map(\.subject) == ["two", "one"])
 
         try FileManager.default.removeItem(at: graph)
         try await git(["config", "core.commitGraph", "false"])
-        await service.noteWalk(.seconds(2))
+        await service.historyService.noteWalk(.seconds(2))
         #expect(await !service.commitGraphWouldHelp())
     }
 
@@ -226,15 +226,15 @@ struct WalkTipsTests {
         let service = GitService(root: FileManager.default.temporaryDirectory)
         let start = ContinuousClock.now
         #expect(await !service.slowWalkAlone(now: start + .seconds(5)))
-        await service.startWalk(start)
+        await service.historyService.startWalk(start)
         #expect(await !service.slowWalkAlone(now: start + .milliseconds(100)))
         #expect(await service.slowWalkAlone(now: start + GitService.slowWalk))
         await service.setStatusReads(1)
         #expect(await !service.slowWalkAlone(now: start + .seconds(1)))
         await service.setStatusReads(0)
-        await service.noteWalk(.milliseconds(10), start: start - .seconds(1))
+        await service.historyService.noteWalk(.milliseconds(10), start: start - .seconds(1))
         #expect(await service.slowWalkAlone(now: start + .seconds(1)))
-        await service.noteWalk(.seconds(1), start: start)
+        await service.historyService.noteWalk(.seconds(1), start: start)
         #expect(await !service.slowWalkAlone(now: start + .seconds(2)))
     }
 
@@ -275,5 +275,5 @@ struct WalkTipsTests {
 }
 
 extension GitService {
-    func setStatusReads(_ count: Int) { statusReads = count }
+    func setStatusReads(_ count: Int) { workingTree.index.withLock { $0.activeReads = count } }
 }

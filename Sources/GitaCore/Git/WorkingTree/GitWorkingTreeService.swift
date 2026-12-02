@@ -15,8 +15,7 @@ final class GitWorkingTreeService: Sendable {
     let index = OSAllocatedUnfairLock(initialState: IndexRefreshState())
 
     var statusReads: Int {
-        get { index.withLock { $0.activeReads } }
-        set { index.withLock { $0.activeReads = newValue } }
+        index.withLock { $0.activeReads }
     }
 }
 

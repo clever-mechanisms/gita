@@ -19,11 +19,6 @@ enum PaletteItems {
             isEnabled: isEnabled, action: .menu(item))
     }
 
-    /// A menu title without the "…" that says a sheet follows.
-    static func commandTitle(_ title: String) -> String {
-        PaletteCommandDescriptor.commandTitle(title)
-    }
-
     /// The item's key equivalent the Mac way ("⇧⌘P"); empty without one. A capital key means Shift.
     static func shortcut(of item: NSMenuItem) -> String {
         let key = item.keyEquivalent

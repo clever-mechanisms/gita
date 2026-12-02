@@ -144,6 +144,24 @@ def components(graph):
     return result
 
 
+def provider_dependencies(graph):
+    """Report a path if a hosted provider depends on another hosted provider."""
+    peers = {"GitHub", "Vercel", "Orca"}
+    violations = []
+    for source in sorted(peers):
+        visited = {source}
+        pending = [(source,)]
+        while pending:
+            path = pending.pop()
+            for node in sorted(graph[path[-1]] - visited):
+                visited.add(node)
+                route = (*path, node)
+                if node in peers:
+                    violations.append(route)
+                pending.append(route)
+    return violations
+
+
 def group_files(records):
     domains = {("GitaCore", name): f"FR{i}" for i, group in enumerate(CORE_DOMAINS, 1) for name in group.split()}
     domains.update({("GitaUI", name): f"FR{i}" for i, group in enumerate(UI_DOMAINS, 6) for name in group.split()})
@@ -182,9 +200,14 @@ def main():
             graph[name].update(groups[q] for q in edges[p] if q in groups and groups[q] != name)
         order = components(graph)
         cycles = [component for component in order if len(component) > 1]
-        failed |= bool(cycles)
+        peer_paths = provider_dependencies(graph) if scope == "GitaCore/Providers" else []
+        failed |= bool(cycles or peer_paths)
         matrices[scope] = {"edges": {n: sorted(v) for n, v in graph.items()}, "components": order}
+        if peer_paths:
+            matrices[scope]["provider_dependencies"] = peer_paths
         if not args.json:
+            for path in peer_paths:
+                print("Provider dependency: " + " -> ".join(path))
             print(f"{scope}: {len(graph)} nodes, {sum(map(len, graph.values()))} edges, cycles {cycles}")
     if args.json:
         print(json.dumps({"files": len(records), "matrices": matrices}, sort_keys=True))

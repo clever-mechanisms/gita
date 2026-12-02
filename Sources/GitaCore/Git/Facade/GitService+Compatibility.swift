@@ -57,19 +57,3 @@ extension GitService {
         GitSubmodulesService.parseSubmoduleStatus(output, metadata: metadata)
     }
 }
-
-// periphery:ignore - ModelGitCachesTests drives history and status timing through this facade.
-extension GitService {
-    var statusReads: Int {
-        get { workingTree.statusReads }
-        set { workingTree.statusReads = newValue }
-    }
-
-    func startWalk(_ start: ContinuousClock.Instant) async {
-        await historyService.startWalk(start)
-    }
-
-    func noteWalk(_ duration: Duration, start: ContinuousClock.Instant? = nil) async {
-        await historyService.noteWalk(duration, start: start)
-    }
-}

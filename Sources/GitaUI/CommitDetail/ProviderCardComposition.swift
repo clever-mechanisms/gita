@@ -15,12 +15,6 @@ extension ProviderDetailView {
     }
 }
 
-extension ProviderDisclosureRow {
-    convenience init(item: ProviderItem, openURL: URL? = nil, zoomScale: CGFloat = 1) {
-        self.init(item: item, openURL: openURL, zoomScale: zoomScale, actions: .standard)
-    }
-}
-
 extension ProviderDisclosureList {
     convenience init(frame: NSRect = .zero, actions: ProviderCardActions = .standard) {
         self.init(actions: actions, frame: frame)

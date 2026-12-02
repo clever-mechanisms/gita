@@ -31,19 +31,19 @@ struct ModelGitCachesTests {
         model.read = .refreshing(Task {})
         defer { model.read = .idle }
         let start = ContinuousClock.now - .seconds(1)
-        await service.startWalk(start)
+        await service.historyService.startWalk(start)
         await service.setStatusReads(1)
         model.checkCommitGraphSoon(after: .milliseconds(1), every: .milliseconds(1))
         #expect(!(await eventually(timeout: .milliseconds(200)) { model.gitCaches.graphTask != nil }))
         #expect(model.gitCaches.pendingCheck != nil)
         await service.setStatusReads(0)
         #expect(await eventually { model.gitCaches.pendingCheck == nil && model.gitCaches.graphTask == nil })
-        await service.noteWalk(.seconds(1), start: start)
+        await service.historyService.noteWalk(.seconds(1), start: start)
         #expect(FileManager.default.fileExists(atPath: graph.path))
         #expect(model.events.contains { $0.title == String(localized: "Built commit-graph") })
     }
 }
 
 extension GitService {
-    func setStatusReads(_ count: Int) { statusReads = count }
+    func setStatusReads(_ count: Int) { workingTree.index.withLock { $0.activeReads = count } }
 }

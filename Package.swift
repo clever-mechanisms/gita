@@ -37,6 +37,6 @@ let package = Package(
         ),
         .executableTarget(name: "GitaAgentHelper", dependencies: ["GitaCore"]),
         .testTarget(name: "GitaCoreTests", dependencies: ["GitaCore", "GitaSupport"]),
-        .testTarget(name: "GitaUITests", dependencies: ["GitaUI", "GitaCore", "GitaIdentity", "GitaSupport"]),
+        .testTarget(name: "GitaUITests", dependencies: ["GitaUI", "GitaCore", "GitaIdentity"]),
     ]
 )

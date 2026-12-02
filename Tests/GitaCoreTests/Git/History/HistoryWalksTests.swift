@@ -10,11 +10,11 @@ import Testing
     /// A newer walk ending first leaves the older one running and counted.
     @Test func aWalkEndingFirstDoesNotEndTheOneBesideIt() async {
         let service = GitService(root: FileManager.default.temporaryDirectory)
-        await service.startWalk(start)
-        await service.startWalk(start + .milliseconds(100))
-        await service.noteWalk(.milliseconds(10), start: start + .milliseconds(100))
+        await service.historyService.startWalk(start)
+        await service.historyService.startWalk(start + .milliseconds(100))
+        await service.historyService.noteWalk(.milliseconds(10), start: start + .milliseconds(100))
         #expect(await service.slowWalkAlone(now: start + .seconds(1)))
-        await service.noteWalk(.seconds(1), start: start)
+        await service.historyService.noteWalk(.seconds(1), start: start)
         #expect(await !service.slowWalkAlone(now: start + .seconds(2)))
     }
 

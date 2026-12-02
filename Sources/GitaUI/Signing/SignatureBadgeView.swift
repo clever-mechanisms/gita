@@ -1,6 +1,5 @@
 import AppKit
 import GitaCore
-import GitaSupport
 
 /// Pure presentation value for `SignatureBadgeView` and its detail popover.
 struct SignatureBadgePresentation: Equatable {

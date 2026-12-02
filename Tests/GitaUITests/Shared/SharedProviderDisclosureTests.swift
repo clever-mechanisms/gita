@@ -33,21 +33,22 @@ import Testing
     }
 
     @Test func rowActionsDependOnTheKindAndTheAddress() {
-        let deployment = ProviderDisclosureRow(item: SharedFixtures.deploymentItem())
+        let deployment = ProviderDisclosureRow(item: SharedFixtures.deploymentItem(), actions: .standard)
         let labels = SharedFixtures.descendants(deployment, of: PartsButton.self).compactMap {
             $0.accessibilityLabel()
         }
         #expect(labels.contains(String(localized: "Open")))
         #expect(labels.contains(String(localized: "Copy URL")))
-        let pullRequest = ProviderDisclosureRow(item: SharedFixtures.pullRequestItem())
+        let pullRequest = ProviderDisclosureRow(item: SharedFixtures.pullRequestItem(), actions: .standard)
         let pullRequestLabels = SharedFixtures.descendants(pullRequest, of: PartsButton.self).compactMap {
             $0.accessibilityLabel()
         }
         #expect(pullRequestLabels == [String(localized: "GitHub")])
-        let unsafe = ProviderDisclosureRow(item: SharedFixtures.pullRequestItem(url: URL(string: "http://x.invalid")))
+        let unsafe = ProviderDisclosureRow(
+            item: SharedFixtures.pullRequestItem(url: URL(string: "http://x.invalid")), actions: .standard)
         #expect(SharedFixtures.descendants(unsafe, of: PartsButton.self).isEmpty)
         let redirected = ProviderDisclosureRow(
-            item: SharedFixtures.deploymentItem(), openURL: URL(string: "https://web.example.com"))
+            item: SharedFixtures.deploymentItem(), openURL: URL(string: "https://web.example.com"), actions: .standard)
         #expect(redirected.openURL?.host == "web.example.com")
         #expect(redirected.accessibilityLabel()?.contains("web") == true)
         #expect(!redirected.acceptsClick(at: NSPoint(x: 5, y: 40)))
@@ -63,7 +64,7 @@ import Testing
             ProviderDetailReport(
                 target: target, content: .pullRequest(SharedFixtures.pullRequestDetail()), status: .connected)
         ]
-        let row = ProviderDisclosureRow(item: item)
+        let row = ProviderDisclosureRow(item: item, actions: .standard)
         row.loader = recorder.loader
         let window = SharedEvents.window(containing: row, size: NSSize(width: 900, height: 300))
         defer { window.close() }

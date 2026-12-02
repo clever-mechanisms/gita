@@ -51,7 +51,7 @@ final class ProviderDisclosureRow: RowView {
     private var compactHiddenViews: [NSView] = []
     var headerHeight: CGFloat { (Self.baseHeaderHeight * zoomScale).rounded() }
 
-    init(item: ProviderItem, openURL: URL?, zoomScale: CGFloat, actions: ProviderCardActions) {
+    init(item: ProviderItem, openURL: URL? = nil, zoomScale: CGFloat = 1, actions: ProviderCardActions) {
         self.actions = actions
         self.item = item
         self.openURL = openURL ?? item.url
