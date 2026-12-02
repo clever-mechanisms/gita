@@ -4,13 +4,14 @@ import GitaCore
 /// Pure: provider items and agent sessions → the menu bar panel's Activity events.
 @MainActor
 enum ProviderFeed {
+    nonisolated static let clockSkew: TimeInterval = 300
     static let horizon: TimeInterval = 7 * 86_400
     static let limit = 40
 
     /// Within the last week (and not after now, with skew), one per id, newest first, at most `limit`.
     static func newest(_ events: [FeedEvent], now: Date) -> [FeedEvent] {
         let earliest = now.addingTimeInterval(-horizon)
-        let latest = now.addingTimeInterval(ProviderNotificationContext.skew)
+        let latest = now.addingTimeInterval(Self.clockSkew)
         var seen = Set<String>()
         return events.filter { $0.date >= earliest && $0.date <= latest && seen.insert($0.id).inserted }
             .sorted { $0.date != $1.date ? $0.date > $1.date : $0.id < $1.id }
@@ -79,7 +80,7 @@ enum ProviderFeed {
             "\($0.workflowDatabaseID.map(String.init) ?? $0.category)\u{0}\($0.branch ?? "")"
         }
         return runs.values.compactMap { group in
-            let finished = group.filter { RunNotificationRules.isTerminal($0.state) }
+            let finished = group.filter { $0.state.isFinishedCheck }
                 .sorted { ProviderActivity.order($0) > ProviderActivity.order($1) }
             guard let latest = finished.first, let date = latest.date else { return nil }
             let detail = [latest.branch, latest.commit.map { String($0.prefix(7)) }].compactMap { $0 }.joined(
@@ -137,7 +138,7 @@ enum ProviderFeed {
             if session.isSubagent, let parent = session.parentID, sessions.contains(where: { $0.id == parent }) {
                 return nil
             }
-            let repository = PanelRowBuilder.home(session)
+            let repository = session.monitoringRoot
             let tool = session.tool.displayName
             let title =
                 kind == .agentNeedsInput
@@ -152,4 +153,8 @@ enum ProviderFeed {
                 detail: detail, date: session.stateSince, url: nil, sessionID: session.id)
         }
     }
+}
+
+extension SignalState {
+    var isFinishedCheck: Bool { self == .success || self == .failure }
 }

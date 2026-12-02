@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import GitaCore
 
 /// Light status of every repository the user works with (open tabs, recent and session repositories). Open tabs

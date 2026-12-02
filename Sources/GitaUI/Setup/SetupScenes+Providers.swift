@@ -90,11 +90,12 @@ extension SetupScenes {
         let rows = sampleHistory.count
         let rowHeight = compact ? 28 : min(27, (rect.height - header) / CGFloat(rows))
         let graph = NSRect(x: rect.minX, y: rect.minY + header, width: rect.width, height: rect.height - header)
-        let textX = laneX(2, in: rect) + 8
+        let textX = IllustrationCanvas.laneX(2, in: rect) + 8
         let statusX = compact ? rect.maxX - 146 : max(textX + 230, rect.maxX - widestChips(frame.choices))
         if !compact {
             for (title, x) in [(String(localized: "History"), textX), (String(localized: "Status"), statusX)] {
-                text(title, at: NSPoint(x: x, y: rect.minY), font: Theme.caption, color: Theme.secondaryText)
+                IllustrationCanvas.text(
+                    title, at: NSPoint(x: x, y: rect.minY), font: Theme.caption, color: Theme.secondaryText)
             }
             Theme.separator.setFill()
             NSRect(x: rect.minX, y: rect.minY + header - 5, width: rect.width, height: 1).fill()
@@ -108,7 +109,7 @@ extension SetupScenes {
             drawChips(chips, x: statusX, y: y, limit: rect.maxX, frame: frame)
         }
         if !compact && !frame.choices[.useGitHub] && !frame.choices[.useVercel] {
-            text(
+            IllustrationCanvas.text(
                 String(localized: "GitHub and Vercel are off: the history stays as it is."),
                 at: NSPoint(x: statusX, y: graph.minY + rowHeight / 2 - 8), font: Theme.caption,
                 color: Theme.secondaryText, width: rect.maxX - statusX)
@@ -123,7 +124,9 @@ extension SetupScenes {
         for step in 0..<SetupScene.status.steps {
             for row in sampleHistory.indices {
                 let chips = statusChips(row: row, step: step, choices: choices)
-                widest = max(widest, chips.reduce(0) { $0 + pillWidth($1.title, image: $1.image != nil) + chipGap })
+                widest = max(
+                    widest,
+                    chips.reduce(0) { $0 + IllustrationCanvas.pillWidth($1.title, image: $1.image != nil) + chipGap })
             }
         }
         return widest
@@ -133,9 +136,11 @@ extension SetupScenes {
     private static func drawChips(_ chips: [Chip], x start: CGFloat, y: CGFloat, limit: CGFloat, frame: Frame) {
         var x = start
         for chip in chips {
-            guard x + pillWidth(chip.title, image: chip.image != nil) <= limit else { return }
+            guard x + IllustrationCanvas.pillWidth(chip.title, image: chip.image != nil) <= limit else { return }
             let alpha = chip.since == frame.step ? frame.progress : 1
-            x += pill(chip.title, at: NSPoint(x: x, y: y), color: chip.color, image: chip.image, alpha: alpha) + chipGap
+            x +=
+                IllustrationCanvas.pill(
+                    chip.title, at: NSPoint(x: x, y: y), color: chip.color, image: chip.image, alpha: alpha) + chipGap
         }
     }
 
@@ -162,16 +167,16 @@ extension SetupScenes {
             let alpha: CGFloat = on ? 1 : 0.35
             let state = agentState(row: index, step: frame.step)
             let title = on ? WindowAgents.stateTitle(state) : String(localized: "Off")
-            let pillX = rect.maxX - pillWidth(title, image: false)
+            let pillX = rect.maxX - IllustrationCanvas.pillWidth(title, image: false)
             AgentMarks.draw(agent.tool, in: NSRect(x: rect.minX + 2, y: top + 4, width: 22, height: 22), flipped: true)
-            text(
+            IllustrationCanvas.text(
                 narrow ? agent.tool.displayName : "\(agent.tool.displayName) · \(agent.task)",
                 at: NSPoint(x: rect.minX + 34, y: top + 2), font: Theme.bodyEmphasis, color: Theme.text, alpha: alpha,
                 width: pillX - rect.minX - 42)
-            text(
+            IllustrationCanvas.text(
                 agent.branch, at: NSPoint(x: rect.minX + 34, y: top + 19), font: Theme.mono,
                 color: Theme.secondaryText, alpha: alpha, width: pillX - rect.minX - 42)
-            pill(
+            IllustrationCanvas.pill(
                 title, at: NSPoint(x: pillX, y: top + 6), color: on ? WindowAgents.stateColor(state) : Theme.idle,
                 alpha: on ? max(0.25, frame.progress) : 0.6)
         }

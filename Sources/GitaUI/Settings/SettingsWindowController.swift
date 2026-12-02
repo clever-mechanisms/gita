@@ -4,16 +4,10 @@ import AppKit
 /// existing `SettingsPaneContent` view and `Preference.settingsPane` persistence.
 @MainActor
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
-    static let shared = SettingsWindowController()
-    /// True once `shared` exists (refreshing a Settings window that was never opened needs no controller).
-    private(set) static var isCreated = false
-    /// The shell's hooks for `shared`: the app delegate sets them at launch, before Settings first opens.
-    static var appHooks = SettingsAppHooks()
-    convenience init() {
-        self.init(environment: SettingsEnvironment(app: Self.appHooks))
-        Self.isCreated = true
-    }
-    init(environment: SettingsEnvironment) {
+    private let makeAbout: (SettingsEnvironment) -> SettingsPaneContent
+
+    init(environment: SettingsEnvironment, makeAbout: @escaping (SettingsEnvironment) -> SettingsPaneContent) {
+        self.makeAbout = makeAbout
         self.environment = environment
         super.init(window: nil)
     }
@@ -111,7 +105,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     private func content(for pane: SettingsPane) -> SettingsPaneContent {
         if let content = contents[pane] { return content }
-        let content = pane.makeContent(environment)
+        let content = pane.makeContent(environment, about: makeAbout)
         content.window = window
         content.onLayoutChange = { [weak self, weak content] in
             guard let self, let content else { return }

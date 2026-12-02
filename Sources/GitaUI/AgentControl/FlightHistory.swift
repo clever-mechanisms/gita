@@ -8,16 +8,23 @@ struct FlightHistory {
     private static var revision: UInt = 0
     let service: FlightRecorderService
     let root: URL
+    private let defaults: UserDefaults
+
+    init(service: FlightRecorderService, root: URL, defaults: UserDefaults = RepositoryToolDefaults.store) {
+        self.service = service
+        self.root = root
+        self.defaults = defaults
+    }
 
     private var registry: String {
-        "Gita.AgentControl.FlightHistory." + root.standardizedFileURL.resolvingSymlinksInPath().path
+        RepositoryToolDefaults.flightHistoryPrefix + root.standardizedFileURL.resolvingSymlinksInPath().path
     }
-    private var keys: [String] { UserDefaults.standard.stringArray(forKey: registry) ?? [] }
+    private var keys: [String] { defaults.stringArray(forKey: registry) ?? [] }
 
     func remember(_ key: String) {
         Self.revision &+= 1
         guard key != "default", !keys.contains(key) else { return }
-        UserDefaults.standard.set(keys + [key], forKey: registry)
+        defaults.set(keys + [key], forKey: registry)
     }
 
     func snapshots() async throws -> [FlightSnapshot] {
@@ -41,9 +48,9 @@ struct FlightHistory {
         }
         let remaining = keys.filter { $0 != key }
         if remaining.isEmpty {
-            UserDefaults.standard.removeObject(forKey: registry)
+            defaults.removeObject(forKey: registry)
         } else {
-            UserDefaults.standard.set(remaining, forKey: registry)
+            defaults.set(remaining, forKey: registry)
         }
     }
 

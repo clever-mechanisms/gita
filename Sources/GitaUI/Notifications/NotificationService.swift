@@ -144,7 +144,7 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func send(agent session: AgentSession, kind: AttentionKind) async {
-        let repository = PanelRowBuilder.home(session).standardizedFileURL
+        let repository = session.monitoringRoot.standardizedFileURL
         let checkout = (session.checkoutRoot ?? session.workingDirectory).standardizedFileURL
         guard let defaults, kind.isAgent, allows(kind.preference, defaults, folders: [repository, checkout])
         else { return }

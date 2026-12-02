@@ -42,9 +42,9 @@ extension SetupScenes {
         let query = String(searchQuery.prefix(Int((typed * CGFloat(searchQuery.count)).rounded())))
         let scale = zoomScale(frame)
         let zoom = String(localized: "\(Int((scale * 100).rounded()))%")
-        let zoomWidth = pillWidth(zoom, image: false)
+        let zoomWidth = IllustrationCanvas.pillWidth(zoom, image: false)
         searchField(query, in: NSRect(x: rect.minX, y: rect.minY, width: rect.width - zoomWidth - 8, height: barHeight))
-        pill(zoom, at: NSPoint(x: rect.maxX - zoomWidth, y: rect.minY + 2), color: Theme.accentText)
+        IllustrationCanvas.pill(zoom, at: NSPoint(x: rect.maxX - zoomWidth, y: rect.minY + 2), color: Theme.accentText)
         let graph = NSRect(x: rect.minX, y: rect.minY + barHeight + 8, width: rect.width, height: rect.height - 30)
         let found = matches(searchQuery)
         if typed > 0.01 {
@@ -71,7 +71,7 @@ extension SetupScenes {
             in: NSRect(x: rect.minX + 7, y: rect.minY + 5, width: 12, height: 12), from: .zero, operation: .sourceOver,
             fraction: 1, respectFlipped: true, hints: nil)
         let empty = query.isEmpty
-        text(
+        IllustrationCanvas.text(
             empty ? String(localized: "Search the history") : query, at: NSPoint(x: rect.minX + 24, y: rect.minY + 3),
             font: Theme.body, color: empty ? Theme.secondaryText : Theme.text, width: rect.width - 30)
     }
@@ -82,7 +82,7 @@ extension SetupScenes {
     static func drawDetails(_ frame: Frame) {
         let rect = frame.rect
         let open = amount(frame)
-        stateTag(isOn(frame), in: rect)
+        IllustrationCanvas.stateTag(isOn(frame), in: rect)
         let pane = rect.height * 0.5 * open
         let history = NSRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height - pane)
         Theme.accent.withAlphaComponent(0.14).setFill()
@@ -98,10 +98,10 @@ extension SetupScenes {
         NSGraphicsContext.saveGraphicsState()
         NSBezierPath(rect: NSRect(x: rect.minX, y: top + 1, width: rect.width, height: pane)).addClip()
         let commit = sampleHistory[0]
-        text(
+        IllustrationCanvas.text(
             commit.subject, at: NSPoint(x: rect.minX + 4, y: top + 6), font: Theme.bodyEmphasis, color: Theme.text,
             alpha: open)
-        text(
+        IllustrationCanvas.text(
             "3f9c2a1 · Ana · " + String(localized: "2 hours ago"), at: NSPoint(x: rect.minX + 4, y: top + 22),
             font: Theme.mono,
             color: Theme.secondaryText, alpha: open)
@@ -110,8 +110,10 @@ extension SetupScenes {
         ]
         for (index, file) in files.enumerated() {
             let y = top + 40 + CGFloat(index) * 16
-            text(file.0, at: NSPoint(x: rect.minX + 4, y: y), font: Theme.mono, color: file.2, alpha: open)
-            text(file.1, at: NSPoint(x: rect.minX + 18, y: y), font: Theme.mono, color: Theme.text, alpha: open)
+            IllustrationCanvas.text(
+                file.0, at: NSPoint(x: rect.minX + 4, y: y), font: Theme.mono, color: file.2, alpha: open)
+            IllustrationCanvas.text(
+                file.1, at: NSPoint(x: rect.minX + 18, y: y), font: Theme.mono, color: Theme.text, alpha: open)
         }
         NSGraphicsContext.restoreGraphicsState()
     }

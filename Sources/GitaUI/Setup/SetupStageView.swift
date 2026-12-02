@@ -7,7 +7,7 @@ import AppKit
 /// `advance` moves to the next step and eases into it; with reduced motion, or `animates` off, the step shows at once.
 @MainActor
 final class SetupStageView: NSView {
-    static let transition: TimeInterval = 0.4
+    static let transition = IllustrationCanvas.transition
     private static let frameInterval: TimeInterval = 1.0 / 60
 
     let scene: SetupScene
@@ -71,14 +71,10 @@ final class SetupStageView: NSView {
         if progress >= 1 { stop() }
     }
 
-    /// Ease in and out: slow at both ends.
-    static func eased(_ value: CGFloat) -> CGFloat {
-        let clamped = min(max(value, 0), 1)
-        return clamped * clamped * (3 - 2 * clamped)
-    }
+    static func eased(_ value: CGFloat) -> CGFloat { IllustrationCanvas.eased(value) }
 
     override func draw(_: NSRect) {
-        SetupScenes.panel(bounds)
+        IllustrationCanvas.panel(bounds)
         // A scene across the page has more room around it than one in a card.
         let inset: CGFloat = bounds.height > 180 ? 18 : 12
         SetupScenes.draw(

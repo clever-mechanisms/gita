@@ -94,7 +94,7 @@ final class SyncIllustrationView: NSView {
     /// The operation itself takes longer than a change of scene.
     private var duration: TimeInterval {
         previous?.situation == still.situation && previous?.choice == still.choice && still.after
-            ? Self.operation : SetupStageView.transition
+            ? Self.operation : IllustrationCanvas.transition
     }
     private func tick() {
         let elapsed = Date().timeIntervalSince(phaseStart)
@@ -122,7 +122,7 @@ final class SyncIllustrationView: NSView {
 
     override func draw(_: NSRect) {
         SyncScenes.card(
-            still, from: progress < 1 ? previous : nil, amount: SetupStageView.eased(progress), moves: moves,
+            still, from: progress < 1 ? previous : nil, amount: IllustrationCanvas.eased(progress), moves: moves,
             in: bounds)
     }
 }

@@ -49,7 +49,8 @@ final class SetupShortcutsView: NSView {
                 title: String(localized: "History · Changes · Worktrees"),
                 keys: keys([.allCommits, .localChanges, .worktrees])),
             Item(
-                title: PaletteItems.commandTitle(ShortcutCommand.commandPalette.title), keys: keys([.commandPalette])),
+                title: PaletteCommandDescriptor.commandTitle(ShortcutCommand.commandPalette.title),
+                keys: keys([.commandPalette])),
             Item(title: String(localized: "Fetch · Pull · Push"), keys: keys([.fetch, .pull, .push])),
             Item(title: String(localized: "Find in history"), keys: ["⌘F"]),
             Item(title: String(localized: "Commit details"), keys: ["⌘D"]),
@@ -65,12 +66,12 @@ final class SetupShortcutsView: NSView {
         Deck.symbol("keyboard", size: 13, weight: .medium, color: Theme.accentText)?.draw(
             in: NSRect(x: inner.minX, y: 11, width: 18, height: 13), from: .zero, operation: .sourceOver, fraction: 1,
             respectFlipped: true, hints: nil)
-        SetupScenes.text(
+        IllustrationCanvas.text(
             String(localized: "Keyboard"), at: NSPoint(x: inner.minX + 24, y: 9), font: Theme.bodyEmphasis,
             color: Theme.text)
         let again = String(localized: "Gitā ▸ Setup Guide… opens this guide again.")
-        let againWidth = SetupScenes.textWidth(again, font: Theme.caption)
-        SetupScenes.text(
+        let againWidth = IllustrationCanvas.textWidth(again, font: Theme.caption)
+        IllustrationCanvas.text(
             again, at: NSPoint(x: max(inner.minX + 100, inner.maxX - againWidth), y: 10), font: Theme.caption,
             color: Theme.secondaryText, width: min(againWidth, inner.width - 100))
         let perColumn = (items.count + 1) / 2
@@ -91,7 +92,7 @@ final class SetupShortcutsView: NSView {
     private func draw(_ item: Item, in rect: NSRect) {
         var x = rect.maxX
         for key in item.keys.reversed() {
-            let width = max(Self.keyHeight, SetupScenes.textWidth(key, font: Self.keyFont) + Self.keyInset * 2)
+            let width = max(Self.keyHeight, IllustrationCanvas.textWidth(key, font: Self.keyFont) + Self.keyInset * 2)
             x -= width
             let cap = NSRect(
                 x: x, y: rect.minY + (rect.height - Self.keyHeight) / 2, width: width, height: Self.keyHeight)
@@ -100,11 +101,11 @@ final class SetupShortcutsView: NSView {
             shape.fill()
             Theme.separator.setStroke()
             shape.stroke()
-            SetupScenes.text(
+            IllustrationCanvas.text(
                 key, at: NSPoint(x: cap.minX + Self.keyInset, y: cap.minY + 4), font: Self.keyFont, color: Theme.text)
             x -= 5
         }
-        SetupScenes.text(
+        IllustrationCanvas.text(
             item.title, at: NSPoint(x: rect.minX, y: rect.minY + 7), font: Theme.body, color: Theme.text,
             width: max(0, x - rect.minX - 6))
     }

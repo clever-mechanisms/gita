@@ -50,16 +50,16 @@ enum PaletteItems {
 
     /// One menu item as a command: chosen, it sends the item's action as its menu would.
     static func command(_ item: NSMenuItem, group: String, keywords: [String] = [], isEnabled: Bool) -> PaletteItem {
-        PaletteItem(
-            id: "command.\(item.action.map(NSStringFromSelector) ?? "").\(item.tag).\(item.title)", kind: .command,
-            title: commandTitle(item.title), detail: group, keywords: keywords,
-            icon: item.image.map(PaletteIcon.image) ?? .symbol("command"), trailing: shortcut(of: item),
+        let descriptor = PaletteCommandDescriptor(item)
+        return PaletteItem(
+            id: descriptor.id, kind: .command, title: descriptor.title, detail: group, keywords: keywords,
+            icon: item.image.map(PaletteIcon.image) ?? .symbol(descriptor.symbol), trailing: shortcut(of: item),
             isEnabled: isEnabled, action: .menu(item))
     }
 
     /// A menu title without the "…" that says a sheet follows.
     static func commandTitle(_ title: String) -> String {
-        title.hasSuffix("…") ? String(title.dropLast()) : title
+        PaletteCommandDescriptor.commandTitle(title)
     }
 
     /// The item's key equivalent the Mac way ("⇧⌘P"); empty without one. A capital key means Shift.
@@ -74,10 +74,11 @@ enum PaletteItems {
     /// The Settings panes, each opened directly.
     static var settings: [PaletteItem] {
         SettingsPane.allCases.map { pane in
-            PaletteItem(
-                id: "settings.\(pane.rawValue)", kind: .command, title: pane.title,
+            let command = PaletteCommandDescriptor(pane)
+            return PaletteItem(
+                id: command.id, kind: .command, title: command.title,
                 detail: String(localized: "Settings"), keywords: ["preferences", "options"],
-                icon: .symbol(pane.symbol), action: .settings(pane))
+                icon: .symbol(command.symbol), action: .settings(pane))
         }
     }
 
@@ -168,4 +169,9 @@ enum PaletteItems {
                 action: .repository(url))
         }
     }
+}
+
+extension NSMenuItem: CommandPaletteSource {
+    var paletteID: String { "command.\(action.map(NSStringFromSelector) ?? "").\(tag).\(title)" }
+    var paletteSymbol: String { "command" }
 }

@@ -55,7 +55,7 @@ enum PanelAttention {
     }
 
     private static func agent(_ session: AgentSession, _ source: Source) -> Item {
-        let repository = PanelRowBuilder.home(session)
+        let repository = session.monitoringRoot
         let checkout = session.checkoutRoot ?? session.workingDirectory
         let inWorktree = ProviderActivity.key(checkout) != ProviderActivity.key(repository)
         let facts = [name(repository, source), inWorktree ? checkout.lastPathComponent : nil, session.title]

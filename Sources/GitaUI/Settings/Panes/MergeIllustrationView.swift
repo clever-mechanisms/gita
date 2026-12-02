@@ -75,8 +75,8 @@ final class MergeIllustrationView: NSView {
     }
     private func tick() {
         let elapsed = Date().timeIntervalSince(phaseStart)
-        progress = min(1, CGFloat(elapsed / SetupStageView.transition))
-        if elapsed > SetupStageView.transition + Self.hold { advance() }
+        progress = min(1, CGFloat(elapsed / IllustrationCanvas.transition))
+        if elapsed > IllustrationCanvas.transition + Self.hold { advance() }
         needsDisplay = true
     }
 
@@ -90,7 +90,7 @@ final class MergeIllustrationView: NSView {
     }
 
     override func draw(_: NSRect) {
-        let amount = SetupStageView.eased(progress)
+        let amount = IllustrationCanvas.eased(progress)
         MergeIllustrationScenes.card(kind, isOn: isOn, amount: isOn ? amount : 1 - amount, in: bounds)
     }
 }
@@ -102,18 +102,18 @@ enum MergeIllustrationScenes {
     static let rowHeight: CGFloat = 22
     /// The rows the taller of the two scenes needs.
     static let rows = 6
-    private static var textX: CGFloat { SetupScenes.laneX(2, in: .zero) + 8 }
+    private static var textX: CGFloat { IllustrationCanvas.laneX(2, in: .zero) + 8 }
 
     /// The setting's scene on its panel, with an Off/On tag naming the state drawn (or being moved into); the rows
     /// are as tall as fit (at most `rowHeight`). The card around it names the setting.
     static func card(_ kind: MergeIllustrationView.Kind, isOn: Bool, amount on: CGFloat, in bounds: NSRect) {
-        SetupScenes.panel(bounds)
+        IllustrationCanvas.panel(bounds)
         scene(kind, isOn: isOn, amount: on, in: bounds.insetBy(dx: 14, dy: 12))
     }
 
     /// The scene alone: the tag at the top right, the history beside it.
     static func scene(_ kind: MergeIllustrationView.Kind, isOn: Bool, amount on: CGFloat, in rect: NSRect) {
-        SetupScenes.stateTag(isOn, in: rect)
+        IllustrationCanvas.stateTag(isOn, in: rect)
         let height = min(rowHeight, rect.height / CGFloat(rows))
         switch kind {
         case .collapse: collapse(folded: on, in: rect, rowHeight: height)
@@ -126,7 +126,7 @@ enum MergeIllustrationScenes {
         _ subject: String, at y: CGFloat, in rect: NSRect, font: NSFont = Theme.body,
         color: NSColor = Theme.text, alpha: CGFloat = 1
     ) -> CGFloat {
-        SetupScenes.text(
+        IllustrationCanvas.text(
             subject, at: NSPoint(x: rect.minX + textX, y: y - 8), font: font, color: color, alpha: alpha,
             width: rect.width - textX)
     }
@@ -137,55 +137,57 @@ enum MergeIllustrationScenes {
         let subjects = [
             String(localized: "Search field"), String(localized: "Index results"), String(localized: "Search tests"),
         ]
-        let mainX = SetupScenes.laneX(0, in: rect)
-        let branchX = SetupScenes.laneX(1, in: rect)
+        let mainX = IllustrationCanvas.laneX(0, in: rect)
+        let branchX = IllustrationCanvas.laneX(1, in: rect)
         let mergeY = rect.minY + rowHeight / 2
         let afterY = mergeY + rowHeight * (1 + CGFloat(subjects.count) * open)
-        SetupScenes.edge(
-            from: NSPoint(x: mainX, y: mergeY), to: NSPoint(x: mainX, y: afterY + rowHeight), color: SetupScenes.lane(0)
+        IllustrationCanvas.edge(
+            from: NSPoint(x: mainX, y: mergeY), to: NSPoint(x: mainX, y: afterY + rowHeight),
+            color: IllustrationCanvas.lane(0)
         )
         if open > 0.01 {
             let lastY = mergeY + rowHeight * CGFloat(subjects.count) * open
-            let branch = SetupScenes.lane(1)
-            SetupScenes.edge(
+            let branch = IllustrationCanvas.lane(1)
+            IllustrationCanvas.edge(
                 from: NSPoint(x: mainX, y: mergeY), to: NSPoint(x: branchX, y: mergeY + rowHeight * open),
                 color: branch, alpha: open)
-            SetupScenes.edge(
+            IllustrationCanvas.edge(
                 from: NSPoint(x: branchX, y: mergeY + rowHeight * open), to: NSPoint(x: branchX, y: lastY),
                 color: branch, alpha: open)
-            SetupScenes.edge(
+            IllustrationCanvas.edge(
                 from: NSPoint(x: branchX, y: lastY), to: NSPoint(x: mainX, y: afterY), color: branch, alpha: open)
             for (index, subject) in subjects.enumerated() {
                 let y = mergeY + rowHeight * CGFloat(index + 1) * open
-                SetupScenes.node(NSPoint(x: branchX, y: y), color: branch, alpha: open)
+                IllustrationCanvas.node(NSPoint(x: branchX, y: y), color: branch, alpha: open)
                 row(subject, at: y, in: rect, alpha: open)
             }
         }
-        SetupScenes.node(NSPoint(x: mainX, y: mergeY), color: SetupScenes.lane(0))
+        IllustrationCanvas.node(NSPoint(x: mainX, y: mergeY), color: IllustrationCanvas.lane(0))
         let width = row(String(localized: "Merge search"), at: mergeY, in: rect, font: Theme.bodyEmphasis)
         let chevron = Deck.symbol(open > 0.5 ? "chevron.down" : "chevron.right", size: 8, color: Theme.accentText)
-        SetupScenes.pill(
+        IllustrationCanvas.pill(
             String(localized: "\(subjects.count) commits"),
             at: NSPoint(x: rect.minX + textX + width + 8, y: mergeY - 9),
             color: Theme.accentText, image: chevron)
-        SetupScenes.node(NSPoint(x: mainX, y: afterY), color: SetupScenes.lane(0))
+        IllustrationCanvas.node(NSPoint(x: mainX, y: afterY), color: IllustrationCanvas.lane(0))
         row(String(localized: "Update README"), at: afterY, in: rect)
-        SetupScenes.node(NSPoint(x: mainX, y: afterY + rowHeight), color: SetupScenes.lane(0), hollow: true)
+        IllustrationCanvas.node(
+            NSPoint(x: mainX, y: afterY + rowHeight), color: IllustrationCanvas.lane(0), hollow: true)
         row(String(localized: "Release 0.9"), at: afterY + rowHeight, in: rect, color: Theme.secondaryText)
     }
 
     /// A squash commit on main and the branch it squashed; joined, the branch's line runs into the squash commit.
     static func squash(joined: CGFloat, in rect: NSRect, rowHeight: CGFloat = rowHeight) {
-        let mainX = SetupScenes.laneX(0, in: rect)
-        let branchX = SetupScenes.laneX(1, in: rect)
+        let mainX = IllustrationCanvas.laneX(0, in: rect)
+        let branchX = IllustrationCanvas.laneX(1, in: rect)
         let y = (0..<6).map { rect.minY + rowHeight * (CGFloat($0) + 0.5) }
-        let main = SetupScenes.lane(0)
-        let branch = SetupScenes.lane(1)
-        SetupScenes.edge(from: NSPoint(x: mainX, y: y[0]), to: NSPoint(x: mainX, y: y[5]), color: main)
-        SetupScenes.edge(from: NSPoint(x: branchX, y: y[1]), to: NSPoint(x: branchX, y: y[3]), color: branch)
-        SetupScenes.edge(from: NSPoint(x: branchX, y: y[3]), to: NSPoint(x: mainX, y: y[4]), color: branch)
+        let main = IllustrationCanvas.lane(0)
+        let branch = IllustrationCanvas.lane(1)
+        IllustrationCanvas.edge(from: NSPoint(x: mainX, y: y[0]), to: NSPoint(x: mainX, y: y[5]), color: main)
+        IllustrationCanvas.edge(from: NSPoint(x: branchX, y: y[1]), to: NSPoint(x: branchX, y: y[3]), color: branch)
+        IllustrationCanvas.edge(from: NSPoint(x: branchX, y: y[3]), to: NSPoint(x: mainX, y: y[4]), color: branch)
         if joined > 0.01 {
-            SetupScenes.edge(
+            IllustrationCanvas.edge(
                 from: NSPoint(x: mainX, y: y[0]), to: NSPoint(x: branchX, y: y[1]), color: branch, alpha: joined)
         }
         let rows: [(lane: Int, subject: String, label: String?)] = [
@@ -198,14 +200,16 @@ enum MergeIllustrationScenes {
         ]
         for (index, item) in rows.enumerated() {
             let x = item.lane == 0 ? mainX : branchX
-            SetupScenes.node(NSPoint(x: x, y: y[index]), color: SetupScenes.lane(item.lane), hollow: index == 5)
+            IllustrationCanvas.node(
+                NSPoint(x: x, y: y[index]), color: IllustrationCanvas.lane(item.lane), hollow: index == 5)
             var textStart = rect.minX + textX
             if let label = item.label {
                 textStart +=
-                    SetupScenes.pill(
-                        label, at: NSPoint(x: textStart, y: y[index] - 9), color: SetupScenes.lane(item.lane)) + 6
+                    IllustrationCanvas.pill(
+                        label, at: NSPoint(x: textStart, y: y[index] - 9), color: IllustrationCanvas.lane(item.lane))
+                    + 6
             }
-            SetupScenes.text(
+            IllustrationCanvas.text(
                 item.subject, at: NSPoint(x: textStart, y: y[index] - 8),
                 font: index == 0 ? Theme.bodyEmphasis : Theme.body,
                 color: index == 5 ? Theme.secondaryText : Theme.text, width: rect.maxX - textStart)

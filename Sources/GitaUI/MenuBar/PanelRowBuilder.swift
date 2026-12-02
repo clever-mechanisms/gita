@@ -41,6 +41,6 @@ struct PanelRowBuilder {
 
     /// The folder a session belongs to in the panel: its repository, else its checkout, else where it runs.
     static func home(_ session: AgentSession) -> URL {
-        session.repositoryRoot ?? session.checkoutRoot ?? session.workingDirectory
+        session.monitoringRoot
     }
 }

@@ -20,7 +20,7 @@ enum RunNotificationRules {
     static func isFreshOutcome(
         _ item: ProviderItem, previous: Observation?, priorAttempts: [Int64: Int], context: ProviderNotificationContext
     ) -> Bool {
-        guard isTerminal(item.state), previous?.terminalOutcomes.contains(item.state) != true else { return false }
+        guard item.state.isFinishedCheck, previous?.terminalOutcomes.contains(item.state) != true else { return false }
         if previous?.sawProgress == true { return true }
         guard previous == nil else { return false }
         return context.isRecent(item.startedAt) || isNewerAttempt(item.target, priorAttempts: priorAttempts)
@@ -33,8 +33,6 @@ enum RunNotificationRules {
         return attempt > prior
     }
 
-    static func isTerminal(_ state: SignalState) -> Bool { state == .success || state == .failure }
-
     /// The item's observation after this report.
     static func observed(
         _ item: ProviderItem, target: ProviderTarget, previous: Observation?, at date: Date
@@ -43,7 +41,7 @@ enum RunNotificationRules {
     {
         var observation =
             previous ?? Observation(target: target, sawProgress: false, terminalOutcomes: [], seenAt: date)
-        if isTerminal(item.state) { observation.terminalOutcomes.insert(item.state) }
+        if item.state.isFinishedCheck { observation.terminalOutcomes.insert(item.state) }
         if item.state == .pending || item.state == .running { observation.sawProgress = true }
         observation.seenAt = date
         return observation
@@ -51,7 +49,7 @@ enum RunNotificationRules {
 
     /// Keeps the newest finished run per workflow and branch.
     static func recordOutcome(_ item: ProviderItem, in outcomes: inout [String: RunOutcome]) {
-        guard isTerminal(item.state), let group = workflowGroup(item), let number = item.workflowRunNumber,
+        guard item.state.isFinishedCheck, let group = workflowGroup(item), let number = item.workflowRunNumber,
             number >= outcomes[group]?.number ?? 0
         else { return }
         outcomes[group] = RunOutcome(number: number, state: item.state)
@@ -84,7 +82,7 @@ enum RunNotificationRules {
         guard let group = workflowGroup(item), let number = item.workflowRunNumber else { return nil }
         var previous = priorOutcomes[group].flatMap { $0.number < number ? $0 : nil }
         for sibling in siblings where workflowGroup(sibling) == group {
-            guard let other = sibling.workflowRunNumber, other < number, isTerminal(sibling.state),
+            guard let other = sibling.workflowRunNumber, other < number, sibling.state.isFinishedCheck,
                 other > previous?.number ?? 0
             else { continue }
             previous = RunOutcome(number: other, state: sibling.state)

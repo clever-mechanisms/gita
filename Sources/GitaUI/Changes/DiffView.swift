@@ -73,7 +73,7 @@ final class DiffView: NSView, NSTableViewDataSource, NSTableViewDelegate {
     }
     var copyText: (String) -> Void = { Deck.copy($0) }
     var onReviewDocumentChange: (() -> Void)?
-    var reviewAction: ((Int) -> DiffHunkBar.ReviewAction?)?
+    var reviewAction: ((Int) -> DiffHunkBar.Accessory?)?
     var hiddenReviewHunks = Set<Int>()
     var onHunkSelection: (() -> Void)?
     var onStageHunk: ((Int) -> Void)?

@@ -8,6 +8,7 @@ struct RepositorySheetLauncher {
     let model: AppModel
     let coordinator: ReviewSheetCoordinator
     let window: NSWindow
+    let makePreview: (GitService) -> any MergePreviewProviding
 
     /// A sheet can open: nothing else is attached and no write runs.
     private var windowIsFree: Bool { window.attachedSheet == nil && !model.isMutating }
@@ -70,7 +71,7 @@ struct RepositorySheetLauncher {
         let controller = InteractiveRebaseController(
             base: base,
             initialActions: prefillActions,
-            speculativeService: SpeculativeGitService(gitService: check.service),
+            preview: makePreview(check.service),
             onLoad: { try await check.run { try await $0.previewInteractiveRebase(after: base.id) } },
             onMessage: { commitID in
                 let details = try await check.run { try await $0.commitDetails(ref: commitID) }

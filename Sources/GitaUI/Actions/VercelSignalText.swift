@@ -63,13 +63,7 @@ enum VercelSignalText {
         rollout.percentage.map { String(localized: "\($0)% live") } ?? String(localized: "Rolling out")
     }
 
-    /// "Partially Degraded Service · Builds" for the health line.
-    static func platform(_ platform: VercelSignals.Platform) -> String {
-        let incident = platform.incidents.first
-        let summary = incident?.name ?? (platform.summary.isEmpty ? String(localized: "Degraded") : platform.summary)
-        let components = incident?.components.prefix(2).joined(separator: ", ")
-        return [summary, components].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ")
-    }
+    static func platform(_ platform: VercelSignals.Platform) -> String { platform.healthSummary }
 
     static func rolloutTitle(_ action: VercelActionService.RolloutAction) -> String {
         switch action {

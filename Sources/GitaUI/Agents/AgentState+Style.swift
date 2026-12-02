@@ -15,16 +15,14 @@ extension AgentState {
         }
     }
 
-    var panelColor: PanelColor {
+    @MainActor var textColor: NSColor {
         switch self {
-        case .working: .accentText
-        case .needsInput: .needsInputText
-        case .done: .success
-        case .idle: .secondary
+        case .working: Theme.accentText
+        case .needsInput: Theme.needsInputText
+        case .done: Theme.success
+        case .idle: Theme.secondaryText
         }
     }
-
-    @MainActor var textColor: NSColor { panelColor.color }
 
     /// A sort key: lower is more urgent, and no agent at all comes after every state.
     static func urgency(_ state: AgentState?) -> Int {

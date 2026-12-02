@@ -40,7 +40,7 @@ struct AgentHostRevealer {
         for ancestor in lineage(pid) {
             if let path = executablePath(ancestor), Self.isOrcaExecutable(path) { return .orca }
             guard let app = app(ancestor), app.isCandidate else { continue }
-            return app.bundleIdentifier == BrandMarks.orca ? .orca : .app(ancestor)
+            return app.bundleIdentifier == AgentMonitor.orcaBundleID ? .orca : .app(ancestor)
         }
         return nil
     }
@@ -82,10 +82,10 @@ struct AgentHostRevealer {
     }
 
     private static func activateOrcaApp() -> Bool {
-        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: BrandMarks.orca).first {
+        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: AgentMonitor.orcaBundleID).first {
             NSApp.yieldActivation(to: app)
             app.activate()
-        } else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: BrandMarks.orca) {
+        } else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: AgentMonitor.orcaBundleID) {
             NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
         } else {
             return false
