@@ -1,11 +1,12 @@
 import Foundation
 import GitaCore
+import GitaIdentity
 
 extension AlertPresenter: ModelErrorReporting {}
 
 extension AppModel {
     convenience init(
-        defaults: UserDefaults = AppEnvironment.current.defaults, providers: ProviderService = ProviderService(),
+        defaults: UserDefaults = Preference.store, providers: ProviderService = ProviderService(),
         alerts: AlertPresenter = .shared, dependencies: AppModelDependencies = .standard
     ) {
         self.init(defaults: defaults, providers: providers, errorReporter: alerts, dependencies: dependencies)
@@ -35,7 +36,7 @@ extension AppModelDependencies {
             notifyVercelAlert: notifyVercelAlert, openCommitDraft: openCommitDraft,
             rolloutTitle: VercelSignalText.rolloutVerb, deploymentTitle: VercelActions.actionTitle,
             alertTypeTitle: VercelSignalText.alertType,
-            commandLineRepository: { AppEnvironment.current.commandLineRepository })
+            commandLineRepository: { AppIdentity.commandLineRepository(in: CommandLine.arguments) })
     }
 
     static var standard: Self {

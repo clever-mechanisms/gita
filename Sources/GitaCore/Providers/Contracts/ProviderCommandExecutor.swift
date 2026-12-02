@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Runs one provider CLI command with a deadline and an output cap, and turns every failure into a
 /// `ProviderCommandFailure`. Authentication stays with each CLI: nothing here reads credentials or changes login state.

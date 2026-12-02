@@ -15,7 +15,7 @@ final class DiffHunkBar: NSView {
     }
 
     static let height: CGFloat = 28
-    private static let tint = NSColor.systemBlue.withAlphaComponent(DiffCell.Metrics.tintAlpha)
+    private static let tint = NSColor.systemBlue.withAlphaComponent(DiffLineColors.tintAlpha)
 
     let stageButton = PartsButton([], background: .quiet, accessibility: String(localized: "Stage Hunk"))
     let discardButton = PartsButton([], background: .quiet, accessibility: String(localized: "Discard Hunk…"))

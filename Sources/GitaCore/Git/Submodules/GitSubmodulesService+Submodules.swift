@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Parsed `.gitmodules` metadata for one submodule entry.
 public struct GitmoduleConfigEntry: Sendable, Equatable, Hashable {

@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 public actor AgentArenaService {
     let runner: any CommandRunning

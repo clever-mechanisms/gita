@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Everything a reset is checked against at the moment it runs.
 struct ResetReview {

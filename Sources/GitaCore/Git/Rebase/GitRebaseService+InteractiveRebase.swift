@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 extension GitRebaseService {
     func previewInteractiveRebase(after commitID: String) async throws -> GitInteractiveRebasePlan {

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A local file or folder that Gita reads or creates directly could not be used.
-enum LocalFileError: Error, LocalizedError, Sendable {
+package enum LocalFileError: Error, LocalizedError, Sendable {
     case changedDuringRead, invalidPath, createDirectory
     case metadataUnreadable
     case metadataNotBounded
@@ -9,7 +9,7 @@ enum LocalFileError: Error, LocalizedError, Sendable {
     case destinationNotCreated
     case temporaryPatchNotCreated
 
-    var errorDescription: String? {
+    package var errorDescription: String? {
         switch self {
         case .changedDuringRead: String(localized: "The file changed while it was being read.")
         case .invalidPath: String(localized: "Choose a path inside this folder.")

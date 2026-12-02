@@ -1,4 +1,5 @@
 import AppKit
+import GitaIdentity
 import os
 
 /// Small vector marks that identify each coding agent where its name used to be written out ("Claude Code").

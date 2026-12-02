@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// The commits a history walk starts from.
 ///

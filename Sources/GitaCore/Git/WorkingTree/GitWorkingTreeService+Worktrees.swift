@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Linked worktrees and stashes.
 extension GitWorkingTreeService {

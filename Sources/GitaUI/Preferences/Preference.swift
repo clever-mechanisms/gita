@@ -1,5 +1,6 @@
 import Foundation
 import GitaCore
+import GitaIdentity
 
 /// Every user setting and its default, in one place. Keys never hold secrets.
 /// Existing keys keep their historical names so upgrades keep settings.

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// History pages, commit details and comparisons. All read-only.
 extension GitHistoryService {

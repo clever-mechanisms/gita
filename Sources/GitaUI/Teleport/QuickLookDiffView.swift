@@ -30,8 +30,8 @@ enum QuickLookDiffView {
         if line.hasPrefix("diff --git") || line.hasPrefix("+++ ") || line.hasPrefix("--- ") {
             attributes[.foregroundColor] = Theme.secondaryText
         } else if let kind = line.first {
-            attributes[.backgroundColor] = DiffCell.tintColor(for: kind)
-            prefix = DiffCell.gutterBarColor(for: kind)
+            attributes[.backgroundColor] = DiffLineColors.tintColor(for: kind)
+            prefix = DiffLineColors.gutterBarColor(for: kind)
             if kind == "@" { attributes[.foregroundColor] = Theme.running }
         }
         let result = NSMutableAttributedString(string: line, attributes: attributes)

@@ -3,7 +3,6 @@ import AppKit
 /// About Gitā standalone window: hosts the shared `AboutContentView`. App menu ▸ About Gitā calls `show()`.
 @MainActor
 final class AboutWindowController: NSWindowController, NSWindowDelegate {
-    static let shared = AboutWindowController()
     static let width: CGFloat = 560
     private static let horizontalMargin: CGFloat = 22
     private static let topInset: CGFloat = 34
@@ -12,7 +11,7 @@ final class AboutWindowController: NSWindowController, NSWindowDelegate {
     private let configuration: AboutConfiguration
     private(set) var aboutContentView: AboutContentView?
 
-    init(configuration: AboutConfiguration = AboutConfiguration()) {
+    init(configuration: AboutConfiguration) {
         self.configuration = configuration
         super.init(window: nil)
     }

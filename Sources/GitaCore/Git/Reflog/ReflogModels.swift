@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// The kind of Git action that recorded a reflog entry.
 public enum ReflogActionKind: String, CaseIterable, Sendable, Hashable {

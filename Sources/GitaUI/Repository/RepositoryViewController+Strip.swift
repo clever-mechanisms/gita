@@ -13,7 +13,7 @@ extension RepositoryViewController {
         strip.onChecks = { [weak self] in self?.showHeadChecks() }
         strip.onFetch = { [weak self] in
             guard self?.model.snapshot != nil else { return }
-            NSApp.sendAction(#selector(RepositoryCommandResponder.fetchNow), to: nil, from: nil)
+            NSApp.sendAction(#selector(RepositoryMenuActions.fetchNow), to: nil, from: nil)
         }
     }
 

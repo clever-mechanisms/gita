@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 public struct TeleportResolver: Sendable {
     private let runner: any CommandRunning

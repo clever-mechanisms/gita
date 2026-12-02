@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 struct StorageGit: Sendable {
     let runner: any CommandRunning

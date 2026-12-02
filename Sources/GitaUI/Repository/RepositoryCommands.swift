@@ -5,6 +5,10 @@ import GitaCore
 /// Each tab's `RepositoryCommandResponder` performs them (the shell sets it); tests record them.
 @MainActor
 protocol RepositoryCommands: ReferenceMenuCommands, ToolbarMenuCommands {
+    func openRepositoryWindow(for section: Section)
+    func showActivityDetails()
+    func showPerformanceSettings()
+    func pushOrSheet()
     func openAuthorTab(_ author: CommitAuthor, in root: URL)
     func removeFromRepositoryList(_ paths: [String])
     func openStackedBranches(baseBranch: String?)
@@ -19,6 +23,10 @@ protocol RepositoryCommands: ReferenceMenuCommands, ToolbarMenuCommands {
 }
 
 extension RepositoryCommands {
+    func openRepositoryWindow(for _: Section) {}
+    func showActivityDetails() {}
+    func showPerformanceSettings() {}
+    func pushOrSheet() { push() }
     func openStackedBranches(baseBranch _: String?) {}
     func openLineHistory(range _: LineRangeSpec) {}
     func inspectStorage(at _: URL) {}

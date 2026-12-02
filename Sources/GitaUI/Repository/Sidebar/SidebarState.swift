@@ -1,32 +1,6 @@
 import Foundation
 import GitaCore
 
-/// Where the collapsible `REPOSITORIES` drawer sits in the sidebar: above or below the open repository's pane.
-enum SidebarRepositoriesPosition: String, CaseIterable, Sendable {
-    case top
-    case bottom
-
-    static let `default`: Self = .bottom
-
-    init(stored raw: String) {
-        self = Self(rawValue: raw) ?? .default
-    }
-
-    var title: String {
-        switch self {
-        case .top: String(localized: "Top")
-        case .bottom: String(localized: "Bottom")
-        }
-    }
-
-    var menuTitle: String {
-        switch self {
-        case .top: String(localized: "Show at Top")
-        case .bottom: String(localized: "Show at Bottom")
-        }
-    }
-}
-
 /// What the user opened or closed in the sidebar and the order of Repositories: shared by every tab's sidebar and
 /// remembered across launches (switching to another checkout of the same repository keeps the list's shape; a
 /// relaunch keeps it too).

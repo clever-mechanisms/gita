@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Stateful incremental parser for `git blame --porcelain --incremental` output.
 struct BlameIncrementalParser: Sendable {

@@ -17,13 +17,13 @@ final class OperationBarView: NSStackView {
     init(commands: AnyObject?) {
         continueButton = Style.button(
             String(localized: "Continue"), symbol: "play.fill", target: commands,
-            action: #selector(RepositoryCommandResponder.continueOperation))
+            action: #selector(RepositoryMenuActions.continueOperation))
         skipButton = Style.button(
             String(localized: "Skip…"), symbol: "forward.end", target: commands,
-            action: #selector(RepositoryCommandResponder.skipOperation))
+            action: #selector(RepositoryMenuActions.skipOperation))
         abortButton = Style.button(
             String(localized: "Abort…"), symbol: "xmark", target: commands,
-            action: #selector(RepositoryCommandResponder.abortOperation))
+            action: #selector(RepositoryMenuActions.abortOperation))
         simpleButton = Style.button(
             String(localized: "Resolve Simple"), symbol: "wand.and.stars", target: nil, action: nil)
         super.init(frame: .zero)

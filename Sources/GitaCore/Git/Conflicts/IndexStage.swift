@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// One stage (1 base, 2 ours, 3 theirs) of a conflicted index entry.
 struct IndexStage {

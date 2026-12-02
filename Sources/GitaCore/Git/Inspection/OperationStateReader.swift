@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Reads which Git operation (merge, rebase, cherry-pick, revert, am) is stopped in one `.git` directory, and an
 /// identity over every metadata file the operation's next step depends on.

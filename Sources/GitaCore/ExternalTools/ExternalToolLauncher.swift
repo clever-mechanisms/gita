@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 public struct ExternalToolDiffRequest: Equatable, Sendable {
     public var fileName: String

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 struct GitCleanupService: Sendable {
     let queries: GitRepositoryQueries

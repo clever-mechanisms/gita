@@ -321,3 +321,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppUpdaterProviding, N
         if SettingsWindowController.isCreated { SettingsWindowController.shared.refresh() }
     }
 }
+
+extension AppDelegate: ApplicationMenuActions {}

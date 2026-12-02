@@ -2,11 +2,11 @@ import Darwin
 import Foundation
 
 /// Whole-descriptor reads and writes that retry EINTR and never exceed a byte limit.
-enum DescriptorIO {
+package enum DescriptorIO {
     private static let bufferSize = 65_536
 
     /// Throws `CommandError.outputLimitExceeded` past `limit` bytes.
-    static func readAll(_ descriptor: Int32, limit: Int) throws -> Data {
+    package static func readAll(_ descriptor: Int32, limit: Int) throws -> Data {
         var result = Data()
         var buffer = [UInt8](repeating: 0, count: bufferSize)
         while true {
@@ -21,7 +21,7 @@ enum DescriptorIO {
         }
     }
 
-    static func writeAll(_ data: Data, to descriptor: Int32, failure: @autoclosure () -> Error) throws {
+    package static func writeAll(_ data: Data, to descriptor: Int32, failure: @autoclosure () -> Error) throws {
         var offset = 0
         let bytes = [UInt8](data)
         while offset < bytes.count {

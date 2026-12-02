@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 /// The identity of every tracked working path a reset can overwrite: its stat identity (which changes with any
 /// write) and, for a symbolic link, its target. Contents are not read, so the review costs one `lstat` per path.

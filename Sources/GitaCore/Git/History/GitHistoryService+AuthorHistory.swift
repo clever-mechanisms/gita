@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 extension GitHistoryService {
     private static let authorPageLimit = 10_000

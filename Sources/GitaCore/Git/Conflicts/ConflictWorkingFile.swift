@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 /// A conflicted path's working file, read and replaced only through descriptors of its verified parent directory.
 struct ConflictWorkingFile: Equatable {

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Push the checked-out branch at once, without the Push sheet (Force Push, the menu bar panel's Push). A branch
 /// without an upstream goes to the same name on the remote `PushTarget` picks, and tracks it from then on.

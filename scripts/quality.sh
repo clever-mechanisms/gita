@@ -110,6 +110,7 @@ fi
 step "Complexity, Halstead, file size, coverage and CRAP" metrics
 step "Metrics tool: its own tests, coverage and CRAP" tool_metrics
 step "Dead code (Periphery)" dead_code
+step "Architecture (compiler-index dependency cycles)" python3 scripts/architecture.py .build/periphery/debug/index/store
 step "Duplicated code (jscpd)" duplication
 
 if ((${#FAILED[@]})); then

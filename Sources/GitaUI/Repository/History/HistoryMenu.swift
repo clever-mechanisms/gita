@@ -20,12 +20,12 @@ final class HistoryMenu: NSObject, NSMenuDelegate {
     static func menu(target: AnyObject?) -> NSMenu {
         let menu = NSMenu()
         for (title, action) in [
-            (String(localized: "Cherry-pick…"), #selector(RepositoryCommandResponder.cherryPickCommit)),
-            (String(localized: "Revert…"), #selector(RepositoryCommandResponder.revertCommit)),
-            (String(localized: "Edit Commits After This…"), #selector(RepositoryCommandResponder.editCommits)),
-            (String(localized: "Reset to Commit…"), #selector(RepositoryCommandResponder.resetCommit)),
-            (String(localized: "Create Tag…"), #selector(RepositoryCommandResponder.createTag)),
-            (String(localized: "Copy SHA"), #selector(RepositoryCommandResponder.copyCommit)),
+            (String(localized: "Cherry-pick…"), #selector(RepositoryMenuActions.cherryPickCommit)),
+            (String(localized: "Revert…"), #selector(RepositoryMenuActions.revertCommit)),
+            (String(localized: "Edit Commits After This…"), #selector(RepositoryMenuActions.editCommits)),
+            (String(localized: "Reset to Commit…"), #selector(RepositoryMenuActions.resetCommit)),
+            (String(localized: "Create Tag…"), #selector(RepositoryMenuActions.createTag)),
+            (String(localized: "Copy SHA"), #selector(RepositoryMenuActions.copyCommit)),
         ] {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
             item.target = target
@@ -68,7 +68,7 @@ final class HistoryMenu: NSObject, NSMenuDelegate {
         if !extras.isEmpty {
             // Before Copy SHA, the menu's last fixed item.
             let copy =
-                menu.items.lastIndex { $0.action == #selector(RepositoryCommandResponder.copyCommit) }
+                menu.items.lastIndex { $0.action == #selector(RepositoryMenuActions.copyCommit) }
                 ?? menu.items.count
             let end = Self.insert(extras, in: menu, at: copy)
             menu.insertItem(Self.separator(), at: end)

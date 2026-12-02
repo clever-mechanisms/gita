@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 /// Reviewing and resolving one conflicted path: the three index stages, the working file, and a result that is
 /// written and staged only if nothing changed since the review.

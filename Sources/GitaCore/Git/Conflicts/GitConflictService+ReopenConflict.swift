@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Reopen: brings back the conflict of a file resolved during the operation, from Git's resolve-undo record in the
 /// index. It replaces the staged result and the working file, so a file with unstaged edits is refused.

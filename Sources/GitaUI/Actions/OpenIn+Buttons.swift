@@ -22,3 +22,9 @@ extension OpenIn {
         return actions
     }
 }
+
+extension AgentsPaneView {
+    convenience init(frame: NSRect = .zero, choices: AgentsPaneChoices = .shared) {
+        self.init(frame: frame, choices: choices, folderActions: OpenIn.folderButtons)
+    }
+}

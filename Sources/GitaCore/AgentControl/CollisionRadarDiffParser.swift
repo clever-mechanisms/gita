@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 enum CollisionRadarDiffParser {
     struct Change {

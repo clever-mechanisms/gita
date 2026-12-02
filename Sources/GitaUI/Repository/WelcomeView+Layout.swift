@@ -3,6 +3,9 @@ import GitaCore
 
 /// Welcome Launchpad layout and row views.
 extension WelcomeView {
+    private static let welcomeTitleSize: CGFloat = 34
+    private static let welcomeSpacing: CGFloat = 32
+
     func buildLayout() {
         let brand = buildBrandHeader()
         let leftColumn = buildLeftColumn()
@@ -41,7 +44,7 @@ extension WelcomeView {
             leftWidth,
             leftColumn.widthAnchor.constraint(lessThanOrEqualToConstant: Self.startColumnWidth),
             recentCard.leadingAnchor.constraint(
-                equalTo: leftColumn.trailingAnchor, constant: RepositoryLayout.welcomeSpacing),
+                equalTo: leftColumn.trailingAnchor, constant: Self.welcomeSpacing),
             recentCard.trailingAnchor.constraint(equalTo: columns.trailingAnchor),
             recentCard.topAnchor.constraint(equalTo: columns.topAnchor),
             recentCard.bottomAnchor.constraint(equalTo: columns.bottomAnchor),
@@ -85,7 +88,7 @@ extension WelcomeView {
             icon.widthAnchor.constraint(equalToConstant: 56),
             icon.heightAnchor.constraint(equalToConstant: 56),
         ])
-        let title = Style.label("Gitā", size: RepositoryLayout.welcomeTitleSize, weight: .semibold, color: Theme.text)
+        let title = Style.label("Gitā", size: Self.welcomeTitleSize, weight: .semibold, color: Theme.text)
         let subtitle = Style.label(
             String(localized: "Native Git history, PRs, deploys & agents."), size: 14, color: Theme.secondaryText)
         let text = Deck.vstack([title, subtitle], spacing: 4)

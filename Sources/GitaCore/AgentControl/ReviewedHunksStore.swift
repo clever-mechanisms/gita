@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 public actor ReviewedHunksStore {
     private let storageURL: URL

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 public struct ReviewedHunkHash: RawRepresentable, Sendable, Hashable, Codable {
     public let rawValue: String

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Building a commit-graph for a repository whose history walks are slow without one.
 ///

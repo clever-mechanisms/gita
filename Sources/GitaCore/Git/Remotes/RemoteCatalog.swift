@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// One remote or branch-tracking configuration entry, with where it was defined.
 struct RemoteConfigEntry {

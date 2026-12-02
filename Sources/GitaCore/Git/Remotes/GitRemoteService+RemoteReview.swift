@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 /// Reading one remote's reviewed state: configuration, resolved URLs, tracking refs and their symbolic chains.
 extension GitRemoteService {

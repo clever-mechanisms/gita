@@ -85,7 +85,7 @@ extension RepositoryViewController {
         switch SectionRoute(requested) {
         case .window(let section):
             // Settings, Connections, Activity and About are windows now: open it and keep showing the current page.
-            Self.openWindow(for: section)
+            commands?.openRepositoryWindow(for: section)
             restoreSection(after: requested)
             return false
         case .agentsPane:
@@ -147,15 +147,6 @@ extension RepositoryViewController {
             rebuildSidebar()
             providerPage.setZoom(percent: model.historyZoomPercent)
             refreshPage()
-        }
-    }
-
-    static func openWindow(for section: Section) {
-        switch section {
-        case .connections: SettingsWindowController.shared.show(.integrations)
-        case .activity: ActivityWindowController.shared.show(model: nil)
-        case .about: AboutWindowController.shared.show()
-        default: SettingsWindowController.shared.show()
         }
     }
 

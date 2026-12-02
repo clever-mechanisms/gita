@@ -55,8 +55,8 @@ struct DiffHunkBarAndAccessibilityTests {
 
     @Test func diffCellContrastMetricsAccessibilityAndRendering() {
         UITestSupport.bootstrap()
-        #expect(DiffCell.Metrics.tintAlpha == 0.14)
-        #expect(DiffCell.Metrics.wordTintAlpha == 0.30)
+        #expect(DiffLineColors.tintAlpha == 0.14)
+        #expect(DiffLineColors.wordTintAlpha == 0.30)
         #expect(DiffCell.Metrics.gutterBarWidth == 2)
 
         let added = DiffLine(text: "+let x = 1", old: "", new: "59", kind: "+", hunkIndex: 0)

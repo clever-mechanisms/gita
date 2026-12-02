@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Which worktrees hold a branch: checked out there, or reserved by a rebase (its branch or an `update-refs`
 /// entry) or a bisect in that worktree. `identity` covers every reservation found.

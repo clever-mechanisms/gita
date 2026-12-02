@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// The attributes that decide how a conflicted path is converted between the index and the working tree.
 struct ConflictAttributes {

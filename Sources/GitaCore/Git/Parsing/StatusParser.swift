@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// `git status --porcelain=v2 [--branch] -z`, read byte by byte: one String per path and none per field, so a
 /// 50,000-entry working tree parses in a few milliseconds.

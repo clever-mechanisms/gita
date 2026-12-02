@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 public enum StorageCleanupMode: Sendable, Equatable { case trash, permanentDelete }
 

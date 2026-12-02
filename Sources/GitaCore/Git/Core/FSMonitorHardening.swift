@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// `core.fsmonitor` may name a hook command, which Git runs on every index refresh: a repository unpacked from an
 /// archive could run its own program the moment Gita reads its status. Reads the app starts on its own then

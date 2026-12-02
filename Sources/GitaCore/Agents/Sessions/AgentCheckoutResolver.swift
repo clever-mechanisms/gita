@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Maps a working directory to its checkout with one `git rev-parse` per folder, cached. The branch is read from the
 /// checkout's `HEAD` file on every call, so a `git switch` shows up without another subprocess.

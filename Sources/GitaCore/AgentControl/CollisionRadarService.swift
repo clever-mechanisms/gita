@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 public actor CollisionRadarService {
     private typealias Parser = CollisionRadarDiffParser

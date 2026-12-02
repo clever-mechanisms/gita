@@ -1,5 +1,6 @@
 import AppKit
 import GitaCore
+import GitaIdentity
 
 /// Service and app marks wherever Gita names one: GitHub (Octicons mark, `Resources/AgentMarks/github.svg`), GitLab
 /// and Bitbucket (Simple Icons, `Resources/ProviderMarks`), Vercel (the solid triangle) and installed apps by their

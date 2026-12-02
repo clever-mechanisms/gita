@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 struct GitPatchesService: Sendable {
     let queries: GitRepositoryQueries

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// The checks Git's own hard reset skips: an untracked or ignored path it would overwrite (or that sits where a
 /// tracked directory must go), a submodule with local changes, and a submodule appearing or disappearing.

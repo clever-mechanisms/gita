@@ -1,4 +1,5 @@
 import AppKit
+import GitaIdentity
 
 /// What differs between the installed app, a development build and a test host: the settings domain, the launch
 /// arguments, the app's identity and whether process-wide services start. Built once at launch and handed to the
@@ -40,10 +41,7 @@ struct AppEnvironment {
 
     /// `--repository PATH` on the command line.
     var commandLineRepository: URL? {
-        guard let index = arguments.firstIndex(of: "--repository"), arguments.indices.contains(index + 1) else {
-            return nil
-        }
-        return URL(fileURLWithPath: arguments[index + 1])
+        AppIdentity.commandLineRepository(in: arguments)
     }
 
     private static func urlScheme(in bundle: Bundle) -> String? {

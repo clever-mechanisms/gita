@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import GitaCore
+import GitaIdentity
 
 /// GitHub author pictures for the history, the commit header and merged-commit lists. Initials draw until a picture
 /// arrives, and stay when there is none. Email → URL comes from `ProviderService.githubAvatars` (one read-only `gh`

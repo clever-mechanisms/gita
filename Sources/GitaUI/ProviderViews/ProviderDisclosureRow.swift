@@ -213,8 +213,8 @@ final class ProviderDisclosureRow: RowView {
 
     static func statusText(_ item: ProviderItem) -> String {
         switch item.kind {
-        case .pullRequest: item.pullRequest.map(ProviderStatusLabel.pullRequestLabel) ?? item.localizedDetail
-        case .deployment: ProviderStatusLabel.deploymentDescription(item)
+        case .pullRequest: item.pullRequest.map(HistoryChips.pullRequestLabel) ?? item.localizedDetail
+        case .deployment: HistoryChips.deploymentDescription(item)
         default: item.localizedDetail
         }
     }
@@ -227,7 +227,7 @@ final class ProviderDisclosureRow: RowView {
         }
     }
     static func color(_ item: ProviderItem) -> NSColor {
-        if let pr = item.pullRequest { return ProviderStatusLabel.pullRequestColor(pr) }
+        if let pr = item.pullRequest { return HistoryChips.pullRequestColor(pr) }
         return Theme.color(for: item.state)
     }
 }

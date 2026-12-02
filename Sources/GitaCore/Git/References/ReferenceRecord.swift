@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// One `for-each-ref` record of a reviewed reference. `bytes` is the exact record, part of the review identity:
 /// it also carries the upstream's remote name and remote ref, which a change of tracking alters.

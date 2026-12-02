@@ -224,7 +224,7 @@ extension RepositoryViewController {
         } else if let commands {
             commands.push()
         } else {
-            NSApp.sendAction(#selector(RepositoryCommandResponder.push), to: nil, from: self)
+            NSApp.sendAction(#selector(RepositoryMenuActions.push), to: nil, from: self)
         }
     }
 
@@ -247,12 +247,10 @@ extension RepositoryViewController {
 
     private func pushFromCleanTreeEmptyState() {
         guard model.snapshot != nil, !model.isMutating else { return }
-        if let responder = commands as? RepositoryCommandResponder {
-            responder.pushOrSheet()
-        } else if let commands {
-            commands.push()
+        if let commands {
+            commands.pushOrSheet()
         } else {
-            NSApp.sendAction(#selector(RepositoryCommandResponder.pushOrSheet), to: nil, from: self)
+            NSApp.sendAction(#selector(RepositoryMenuActions.pushOrSheet), to: nil, from: self)
         }
     }
 }

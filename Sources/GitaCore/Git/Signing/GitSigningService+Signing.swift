@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Commit signature inspection and repo-local signing configuration via `git`.
 struct GitSigningService: Sendable {

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 @testable import GitaCore
 

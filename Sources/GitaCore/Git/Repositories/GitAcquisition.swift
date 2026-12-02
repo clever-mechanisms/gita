@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 /// Creates working copies by initializing a directory or cloning into a newly claimed destination.
 enum GitAcquisition {

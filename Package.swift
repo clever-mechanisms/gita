@@ -13,15 +13,18 @@ let package = Package(
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1")
     ],
     targets: [
+        .target(name: "GitaSupport", path: "Sources/GitaCore/Support"),
+        .target(name: "GitaIdentity", path: "Sources/GitaUI/AppIdentity"),
         // Git, provider and agent services. Foundation only.
-        .target(name: "GitaCore"),
+        .target(name: "GitaCore", dependencies: ["GitaSupport"], exclude: ["Support"]),
         // AppKit windows, views and controllers.
         .target(
             name: "GitaUI",
             dependencies: [
-                "GitaCore",
+                "GitaCore", "GitaIdentity",
                 .product(name: "Sparkle", package: "Sparkle"),
-            ]
+            ],
+            exclude: ["AppIdentity"]
         ),
         // Entry points.
         .executableTarget(
@@ -33,7 +36,7 @@ let package = Package(
             ]
         ),
         .executableTarget(name: "GitaAgentHelper", dependencies: ["GitaCore"]),
-        .testTarget(name: "GitaCoreTests", dependencies: ["GitaCore"]),
-        .testTarget(name: "GitaUITests", dependencies: ["GitaUI", "GitaCore"]),
+        .testTarget(name: "GitaCoreTests", dependencies: ["GitaCore", "GitaSupport"]),
+        .testTarget(name: "GitaUITests", dependencies: ["GitaUI", "GitaCore", "GitaIdentity", "GitaSupport"]),
     ]
 )

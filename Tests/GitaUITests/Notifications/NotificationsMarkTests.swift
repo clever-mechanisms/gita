@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import GitaCore
+import GitaIdentity
 import Testing
 import UserNotifications
 

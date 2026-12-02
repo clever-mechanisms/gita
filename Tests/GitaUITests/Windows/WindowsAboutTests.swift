@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import Foundation
+import GitaIdentity
 import Testing
 
 @testable import GitaUI

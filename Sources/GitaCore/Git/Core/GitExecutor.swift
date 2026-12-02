@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Shared command runner, repository-root resolution and FIFO mutation gate for one checkout.
 actor GitExecutor {

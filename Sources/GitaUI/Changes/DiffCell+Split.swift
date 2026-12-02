@@ -89,13 +89,13 @@ final class DiffSplitCell: NSView {
             NSRect(x: rect.minX, y: 0, width: SplitMetrics.gutterWidth, height: rect.height).fill()
             return
         }
-        if let tint = DiffCell.tintColor(for: line.kind) {
+        if let tint = DiffLineColors.tintColor(for: line.kind) {
             tint.setFill()
             rect.fill()
         }
         DiffCell.gutterFill.setFill()
         NSRect(x: rect.minX, y: 0, width: SplitMetrics.gutterWidth, height: rect.height).fill()
-        if let bar = DiffCell.gutterBarColor(for: line.kind) {
+        if let bar = DiffLineColors.gutterBarColor(for: line.kind) {
             bar.setFill()
             NSRect(x: rect.minX, y: 0, width: DiffCell.Metrics.gutterBarWidth, height: rect.height).fill()
         }

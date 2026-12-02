@@ -1,6 +1,7 @@
 import CryptoKit
 import Darwin
 import Foundation
+import GitaSupport
 
 /// Reading and validating the plan an interactive rebase may rewrite. The review closes around every mutable input
 /// (index, HEAD, branch, status, ancestry): they are read twice and must not change in between, and their digest is

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// The periodic repository snapshot: status, references, worktrees, stashes, operation state and a history page.
 struct GitSnapshotService: Sendable {

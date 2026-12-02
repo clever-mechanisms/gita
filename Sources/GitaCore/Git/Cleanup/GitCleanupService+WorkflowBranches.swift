@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Shared, read-only branch and checkout inventory for cleanup and stack review.
 struct WorkflowBranches {

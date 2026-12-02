@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Index and working-file changes: stage, unstage, discard, restore from a commit, and one hunk at a time.
 extension GitWorkingTreeService {

@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import GitaIdentity
 import Sparkle
 import os
 
@@ -69,17 +70,11 @@ protocol AppUpdaterProviding: AnyObject {
 /// Ungated Sparkle 2 in-app updater for Gitā's official Developer ID build (`https://getgita.app/appcast.xml`).
 /// Carries zero license headers and never touches Keychain; updates are verified with Ed25519 (`SUPublicEDKey`).
 @MainActor
-final class AppUpdater: NSObject {
+final class AppUpdater: NSObject, UpdateControlling {
     private static let standalone = AppUpdater()
     static var shared: AppUpdater { (NSApp?.delegate as? any AppUpdaterProviding)?.updater ?? standalone }
 
-    enum State: Equatable, Sendable {
-        case idle
-        case checking
-        case upToDate
-        case available(String)
-        case failed(String)
-    }
+    typealias State = UpdateState
 
     nonisolated private static let log = Logger(subsystem: AppIdentity.defaultBundleIdentifier, category: "updates")
 

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// What the Pull sheet asks for: a branch of a remote, brought into the checked-out branch.
 public struct GitPullRequest: Sendable, Equatable {

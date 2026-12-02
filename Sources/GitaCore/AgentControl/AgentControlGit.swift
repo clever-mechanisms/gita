@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// All index writes use a private index, including the index Git consults to remove
 /// paths during a restore. Optional status refreshes and repository hooks stay off.

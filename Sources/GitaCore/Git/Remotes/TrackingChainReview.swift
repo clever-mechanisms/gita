@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 /// The refs one remote's symbolic tracking review follows, and the identity of what it saw.
 struct TrackingChainReview {

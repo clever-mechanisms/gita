@@ -13,15 +13,15 @@ final class MainToolbar {
         /// The plain buttons: their label, symbol and the app action they send.
         var action: (label: String, symbol: String, selector: Selector)? {
             switch self {
-            case .stash: (String(localized: "Stash"), "archivebox", #selector(RepositoryCommandResponder.stash))
+            case .stash: (String(localized: "Stash"), "archivebox", #selector(RepositoryMenuActions.stash))
             case .branch:
-                (String(localized: "Branch"), "arrow.triangle.branch", #selector(RepositoryCommandResponder.newBranch))
+                (String(localized: "Branch"), "arrow.triangle.branch", #selector(RepositoryMenuActions.newBranch))
             case .storage:
-                (String(localized: "Storage"), "internaldrive", #selector(AppDelegate.showStorageInspector))
-            case .open: (String(localized: "Open"), "folder", #selector(AppDelegate.openRepository))
+                (String(localized: "Storage"), "internaldrive", #selector(ApplicationMenuActions.showStorageInspector))
+            case .open: (String(localized: "Open"), "folder", #selector(ApplicationMenuActions.openRepository))
             case .worktree:
-                (String(localized: "Worktree"), Deck.worktreeSymbol, #selector(RepositoryCommandResponder.newWorktree))
-            case .refresh: (String(localized: "Refresh"), "arrow.clockwise", #selector(AppDelegate.refresh))
+                (String(localized: "Worktree"), Deck.worktreeSymbol, #selector(RepositoryMenuActions.newWorktree))
+            case .refresh: (String(localized: "Refresh"), "arrow.clockwise", #selector(ApplicationMenuActions.refresh))
             case .sidebar, .fetch, .pull, .push, .repository, .openIn, .agents, .workspaces: nil
             }
         }
@@ -89,7 +89,7 @@ final class MainToolbar {
 
     private func sendAction(_ selector: Selector, from item: NSToolbarItem) {
         guard let host else { return }
-        let commands = host.commands
+        let commands = host.toolbarResponder
         NSApp.sendAction(selector, to: commands.responds(to: selector) ? commands : host, from: item)
     }
 
@@ -101,9 +101,9 @@ final class MainToolbar {
                 title: item.label, symbol: "arrow.down.to.line",
                 optionsAccessibility: String(localized: "Fetch options"),
                 onPrimary: { [weak self] in
-                    self?.sendAction(#selector(RepositoryCommandResponder.fetchNow), from: item)
+                    self?.sendAction(#selector(RepositoryMenuActions.fetchNow), from: item)
                 },
-                onOptions: { [weak self] in self?.sendAction(#selector(RepositoryCommandResponder.fetch), from: item) })
+                onOptions: { [weak self] in self?.sendAction(#selector(RepositoryMenuActions.fetch), from: item) })
             fetchButton = control
             return control
         case .pull:
@@ -112,9 +112,9 @@ final class MainToolbar {
                 title: item.label, symbol: "arrow.down",
                 optionsAccessibility: String(localized: "Pull options"),
                 onPrimary: { [weak self] in
-                    self?.sendAction(#selector(RepositoryCommandResponder.pullNow), from: item)
+                    self?.sendAction(#selector(RepositoryMenuActions.pullNow), from: item)
                 },
-                onOptions: { [weak self] in self?.sendAction(#selector(RepositoryCommandResponder.pull), from: item) })
+                onOptions: { [weak self] in self?.sendAction(#selector(RepositoryMenuActions.pull), from: item) })
             pullButton = control
             return control
         case .push:
@@ -123,9 +123,9 @@ final class MainToolbar {
                 title: item.label, symbol: "arrow.up",
                 optionsAccessibility: String(localized: "Push options"),
                 onPrimary: { [weak self] in
-                    self?.sendAction(#selector(RepositoryCommandResponder.pushOrSheet), from: item)
+                    self?.sendAction(#selector(RepositoryMenuActions.pushOrSheet), from: item)
                 },
-                onOptions: { [weak self] in self?.sendAction(#selector(RepositoryCommandResponder.push), from: item) })
+                onOptions: { [weak self] in self?.sendAction(#selector(RepositoryMenuActions.push), from: item) })
             pushButton = control
             return control
         default:
@@ -317,7 +317,7 @@ final class MainToolbar {
     private func repositoryMenu() -> NSMenu? {
         guard let model, let snapshot = model.snapshot else { return nil }
         return ToolbarMenus.repository(
-            model: model, snapshot: snapshot, commands: host?.commands,
+            model: model, snapshot: snapshot, commands: host?.toolbarResponder,
             showAgentsPane: { [weak self] in self?.host?.showAgentsPane() })
     }
 

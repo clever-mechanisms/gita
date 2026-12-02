@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Reading a pull request for review and sending what the user wrote, through the installed `gh` session. Reads
 /// run when the review window opens or refreshes; every write follows an explicit Submit, Reply, Resolve or Merge.

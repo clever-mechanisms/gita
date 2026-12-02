@@ -3,18 +3,18 @@ import Foundation
 
 /// Reads Git metadata files: regular files only (a symlink is refused, never followed), bounded in size, and
 /// unchanged from open to end of read.
-struct BoundedFile {
-    static let metadataLimit = 1_024 * 1_024
+package struct BoundedFile {
+    package static let metadataLimit = 1_024 * 1_024
 
-    var data: Data
-    var identity: String
+    package var data: Data
+    package var identity: String
 
     /// Nil when the file does not exist.
-    static func read(_ url: URL, limit: Int = metadataLimit) throws -> Self? {
+    package static func read(_ url: URL, limit: Int = metadataLimit) throws -> Self? {
         try read(parent: AT_FDCWD, path: url.path, limit: limit)
     }
 
-    static func read(parent: Int32, path: String, limit: Int) throws -> Self? {
+    package static func read(parent: Int32, path: String, limit: Int) throws -> Self? {
         let descriptor = openat(parent, path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
         guard descriptor >= 0 else {
             if errno == ENOENT { return nil }
@@ -36,7 +36,7 @@ struct BoundedFile {
     }
 
     /// True for a real directory, false when nothing is there; anything else at that path is refused.
-    static func directoryExists(
+    package static func directoryExists(
         _ url: URL, failure: @autoclosure () -> any Error, notDirectory: @autoclosure () -> any Error
     )
         throws -> stat?

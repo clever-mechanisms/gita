@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Reads `.git/BISECT_START`, `BISECT_LOG`, `BISECT_TERMS`, and `refs/bisect/*` metadata from a `.git` directory.
 enum BisectStateReader {

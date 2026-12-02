@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// All file paths cross the Git boundary with NUL framing, never newline/quote parsing.
 enum GitParsers {

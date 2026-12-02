@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// The on-demand review of one branch, remote branch or tag, separate from the periodic history snapshot.
 extension GitReferenceService {

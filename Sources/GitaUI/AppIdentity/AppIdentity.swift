@@ -1,13 +1,13 @@
 import Foundation
 
-enum AppIdentity {
-    static let defaultBundleIdentifier = "dev.clevermechanisms.Gita"
+package enum AppIdentity {
+    package static let defaultBundleIdentifier = "dev.clevermechanisms.Gita"
     /// Development runs keep their own settings domain so they never change the installed app's settings.
-    static let developmentSuite = "dev.clevermechanisms.Gita.development"
-    static let defaultURLScheme = "gita"
+    package static let developmentSuite = "dev.clevermechanisms.Gita.development"
+    package static let defaultURLScheme = "gita"
 
     /// The one compile-time switch: everything else reads `isDevelopment`.
-    static var compiledForDevelopment: Bool {
+    package static var compiledForDevelopment: Bool {
         #if DEBUG
             true
         #else
@@ -15,7 +15,14 @@ enum AppIdentity {
         #endif
     }
 
-    static func settings(development: Bool) -> UserDefaults {
+    package static func commandLineRepository(in arguments: [String]) -> URL? {
+        guard let index = arguments.firstIndex(of: "--repository"), arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return URL(fileURLWithPath: arguments[index + 1])
+    }
+
+    package static func settings(development: Bool) -> UserDefaults {
         development ? UserDefaults(suiteName: developmentSuite) ?? .standard : .standard
     }
 }

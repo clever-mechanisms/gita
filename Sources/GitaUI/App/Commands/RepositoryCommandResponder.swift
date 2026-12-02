@@ -148,3 +148,18 @@ final class RepositoryCommandResponder: NSResponder, NSMenuItemValidation, Repos
         host?.prompt(title, labels: labels, defaults: values, button: String(localized: "Create"), action: action)
     }
 }
+
+extension RepositoryCommandResponder: RepositoryMenuActions {}
+
+extension RepositoryCommandResponder {
+    func openRepositoryWindow(for section: Section) {
+        switch section {
+        case .connections: SettingsWindowController.shared.show(.integrations)
+        case .activity: ActivityWindowController.shared.show(model: nil)
+        case .about: AboutWindowController.shared.show()
+        default: SettingsWindowController.shared.show()
+        }
+    }
+    func showActivityDetails() { ActivityWindowController.shared.show(model: model) }
+    func showPerformanceSettings() { SettingsWindowController.shared.show(.git, anchor: .performance) }
+}

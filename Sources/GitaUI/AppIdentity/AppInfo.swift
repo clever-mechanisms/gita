@@ -2,16 +2,16 @@ import Darwin
 import Foundation
 
 /// This copy's facts, read from the running bundle.
-enum AppInfo {
+package enum AppInfo {
     private static var info: [String: Any] { Bundle.main.infoDictionary ?? [:] }
-    static var version: String { info["CFBundleShortVersionString"] as? String ?? "dev" }
-    static var build: String { info["CFBundleVersion"] as? String ?? "dev" }
-    static var revision: String? { (info["GitaSourceRevision"] as? String).map { String($0.prefix(7)) } }
-    static var system: String {
+    package static var version: String { info["CFBundleShortVersionString"] as? String ?? "dev" }
+    package static var build: String { info["CFBundleVersion"] as? String ?? "dev" }
+    package static var revision: String? { (info["GitaSourceRevision"] as? String).map { String($0.prefix(7)) } }
+    package static var system: String {
         let os = ProcessInfo.processInfo.operatingSystemVersion
         return "macOS \(os.majorVersion).\(os.minorVersion)" + (os.patchVersion > 0 ? ".\(os.patchVersion)" : "")
     }
-    static var architecture: String {
+    package static var architecture: String {
         #if arch(arm64)
             "Apple silicon"
         #else
@@ -20,19 +20,19 @@ enum AppInfo {
     }
     /// The folder this copy runs from, for local display in About. A quarantined download that was copied rather than
     /// moved runs from a temporary copy macOS makes (App Translocation).
-    static var location: String { location(of: Bundle.main.bundleURL, home: realHome) }
+    package static var location: String { location(of: Bundle.main.bundleURL, home: realHome) }
     /// Privacy-safe install location category for public GitHub bug reports (never leaks volume or folder names).
-    static var bugReportLocation: String { bugReportLocation(of: Bundle.main.bundleURL, home: realHome) }
+    package static var bugReportLocation: String { bugReportLocation(of: Bundle.main.bundleURL, home: realHome) }
     /// One line for Copy Version Info: app, version, build, macOS, architecture, location.
-    static var summary: String { formattedSummary(location: location) }
+    package static var summary: String { formattedSummary(location: location) }
     /// One line for a public GitHub bug report: app, version, build, macOS, architecture, location category.
-    static var bugReportSummary: String { formattedSummary(location: bugReportLocation) }
+    package static var bugReportSummary: String { formattedSummary(location: bugReportLocation) }
 
     private static func formattedSummary(location: String) -> String {
         "Gitā \(version) (\(build)\(revision.map { ", \($0)" } ?? "")) · \(system) · \(architecture) · \(location)"
     }
 
-    static func location(of bundle: URL, home: String) -> String {
+    package static func location(of bundle: URL, home: String) -> String {
         let path = bundle.standardizedFileURL.path
         if path.contains("/AppTranslocation/") { return String(localized: "Temporary copy (App Translocation)") }
         let folder = bundle.standardizedFileURL.deletingLastPathComponent().path
@@ -41,7 +41,7 @@ enum AppInfo {
     }
 
     /// Categorizes install locations for public GitHub bug reports without leaking raw volume or folder names.
-    static func bugReportLocation(of bundle: URL, home: String) -> String {
+    package static func bugReportLocation(of bundle: URL, home: String) -> String {
         let path = bundle.standardizedFileURL.path
         if path.contains("/AppTranslocation/") { return "App Translocation" }
         let folder = bundle.standardizedFileURL.deletingLastPathComponent().path
@@ -51,7 +51,7 @@ enum AppInfo {
         return "other"
     }
 
-    static func thirdPartyNoticesURL(in bundle: Bundle = .main) -> URL? {
+    package static func thirdPartyNoticesURL(in bundle: Bundle = .main) -> URL? {
         guard
             let url = bundle.url(
                 forResource: "ThirdParty-Notices", withExtension: "txt", subdirectory: "ThirdParty"),

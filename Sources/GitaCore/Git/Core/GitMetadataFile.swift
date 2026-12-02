@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 enum GitMetadataFile {
     static func read(_ url: URL, limit: Int = BoundedFile.metadataLimit) throws -> BoundedFile? {

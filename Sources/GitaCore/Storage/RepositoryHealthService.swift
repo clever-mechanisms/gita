@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 public struct RepositoryHealthService: Sendable {
     private struct ScopedConfigValue {

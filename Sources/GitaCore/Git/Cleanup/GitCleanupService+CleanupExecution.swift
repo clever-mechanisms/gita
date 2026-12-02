@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 extension GitCleanupService {
     func executeCleanup(_ selection: CleanupBatchSelection) async throws -> CleanupBatchResult {

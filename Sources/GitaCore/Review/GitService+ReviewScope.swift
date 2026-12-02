@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 extension GitService {
     /// The review scope of a branch, remote branch or tag (`refs/…` full name or short name):

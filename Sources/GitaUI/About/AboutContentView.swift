@@ -1,9 +1,10 @@
 import AppKit
+import GitaIdentity
 
 /// Injectable dependencies for `AboutContentView` so both Settings and the About window share one configuration.
 @MainActor
 struct AboutConfiguration {
-    var updater: AppUpdater = .shared
+    var updater: any UpdateControlling
     var pasteboard: NSPasteboard = .general
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
     var noticesURL: URL? = AppInfo.thirdPartyNoticesURL()
@@ -16,7 +17,7 @@ final class AboutContentView: NSView {
     private static let linkSymbolSize: CGFloat = 14
 
     private let stack = NSStackView()
-    private let updater: AppUpdater
+    private let updater: any UpdateControlling
     private let openURL: (URL) -> Void
     private let noticesURL: URL?
     private var observerID: UUID?
@@ -46,7 +47,7 @@ final class AboutContentView: NSView {
         self?.updater.automaticallyDownloadsUpdates = on
     }
 
-    init(configuration: AboutConfiguration = AboutConfiguration()) {
+    init(configuration: AboutConfiguration) {
         updater = configuration.updater
         pasteboard = configuration.pasteboard
         openURL = configuration.openURL
@@ -100,7 +101,7 @@ final class AboutContentView: NSView {
         }
     }
 
-    static func statusText(for updater: AppUpdater, now: Date = Date()) -> String {
+    static func statusText(for updater: any UpdateControlling, now: Date = Date()) -> String {
         if let version = updater.availableVersion ?? updater.pendingVersion {
             return String(localized: "Version \(version) is available")
         }

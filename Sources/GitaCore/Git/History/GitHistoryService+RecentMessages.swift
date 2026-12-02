@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// A recent commit message authored by the current user, shown in the composer's recent-messages menu.
 public struct RecentCommitMessage: Sendable, Equatable {

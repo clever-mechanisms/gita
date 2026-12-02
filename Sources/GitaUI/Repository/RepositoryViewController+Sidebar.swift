@@ -27,7 +27,7 @@ extension RepositoryViewController {
     private static func remoteMenu() -> NSMenu {
         let menu = NSMenu()
         let item = NSMenuItem(
-            title: String(localized: "Manage Remotes…"), action: #selector(RepositoryCommandResponder.manageRemotes),
+            title: String(localized: "Manage Remotes…"), action: #selector(RepositoryMenuActions.manageRemotes),
             keyEquivalent: "")
         item.image = NSImage(systemSymbolName: "externaldrive.connected.to.line.below", accessibilityDescription: nil)
         menu.addItem(item)

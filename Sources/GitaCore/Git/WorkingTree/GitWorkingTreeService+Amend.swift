@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// What an Amend Last Commit would rewrite: HEAD's message, and whether that commit is already public.
 extension GitWorkingTreeService {

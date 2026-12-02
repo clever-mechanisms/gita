@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Identifies a branch on a specific remote (`origin`, `main`).
 public struct RemoteBranchKey: Hashable, Sendable {

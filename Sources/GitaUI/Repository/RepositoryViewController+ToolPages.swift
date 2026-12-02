@@ -287,7 +287,7 @@ extension RepositoryViewController {
             guard model.snapshot?.root != nil else { return nil }
             let controller = StorageInlineViewController(store: toolHost.storageStore(from: commands))
             controller.onOpenWorkspaceStorage = { [weak self] in self?.commands?.openWorkspaceStorage() }
-            controller.onOpenGlobalSettings = { SettingsWindowController.shared.show(.git, anchor: .performance) }
+            controller.onOpenGlobalSettings = { [weak self] in self?.commands?.showPerformanceSettings() }
             return controller
         case .collisionRadar, .flightRecorder, .agentArena:
             return makeAgentToolController(for: request)

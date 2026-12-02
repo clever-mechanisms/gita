@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Raw bytes and exact sizes of both sides of a binary diff.
 public struct BinaryDiffPayload: Equatable, Sendable {

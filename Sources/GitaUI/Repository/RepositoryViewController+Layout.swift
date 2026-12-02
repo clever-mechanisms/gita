@@ -71,8 +71,7 @@ extension RepositoryViewController {
         banner.onRetry = { [weak self] in self?.model.retryBanner() }
         banner.onDismiss = { [weak self] in self?.model.dismissBanner() }
         banner.onDetails = { [weak self] in
-            guard let self else { return }
-            ActivityWindowController.shared.show(model: self.model)
+            self?.commands?.showActivityDetails()
         }
     }
 
@@ -168,10 +167,12 @@ extension RepositoryViewController {
     private func buildWelcome() {
         let welcomeView = WelcomeView()
         welcomeView.defaults = model.defaults
-        welcomeView.onOpen = { NSApp.sendAction(#selector(AppDelegate.openRepository), to: nil, from: nil) }
-        welcomeView.onClone = { NSApp.sendAction(#selector(AppDelegate.cloneRepository), to: nil, from: nil) }
+        welcomeView.onOpen = { NSApp.sendAction(#selector(ApplicationMenuActions.openRepository), to: nil, from: nil) }
+        welcomeView.onClone = {
+            NSApp.sendAction(#selector(ApplicationMenuActions.cloneRepository), to: nil, from: nil)
+        }
         welcomeView.onInitialize = {
-            NSApp.sendAction(#selector(AppDelegate.initializeRepository), to: nil, from: nil)
+            NSApp.sendAction(#selector(ApplicationMenuActions.initializeRepository), to: nil, from: nil)
         }
         welcomeView.onOpenRepository = { [weak self] url in self?.openWelcomeRepository(url) }
         welcomeView.onRemoveRecent = { [weak self] path in self?.removeRecentRepository(path, in: welcomeView) }

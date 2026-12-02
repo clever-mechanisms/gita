@@ -1,4 +1,5 @@
 import AppKit
+import GitaIdentity
 
 /// App-domain override and process-local formatting, adapted from Bucket.
 @MainActor

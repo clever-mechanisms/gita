@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 public typealias StorageProgressHandler = @Sendable (StorageScanProgress, RepositoryStorageReport?) -> Void
 

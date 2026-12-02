@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Diffs of working files, the index, commits and stashes, and the files a commit changed.
 extension GitWorkingTreeService {

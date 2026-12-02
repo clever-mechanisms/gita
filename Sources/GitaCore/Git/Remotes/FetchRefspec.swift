@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// One `remote.<name>.fetch` value: `[+]<source>:<destination>`, or a negative `^<source>`.
 struct FetchRefspec: Equatable {

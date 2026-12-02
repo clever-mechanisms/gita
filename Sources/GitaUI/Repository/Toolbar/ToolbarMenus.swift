@@ -23,7 +23,7 @@ enum ToolbarMenus {
             menu.addItem(switchItem(ref, model: model))
         }
         let newBranch = MenuAction(String(localized: "New Branch…"), symbol: "plus") {
-            NSApp.sendAction(#selector(RepositoryCommandResponder.newBranch), to: nil, from: nil)
+            NSApp.sendAction(#selector(RepositoryMenuActions.newBranch), to: nil, from: nil)
         }
         newBranch.keyEquivalent = "B"
         newBranch.keyEquivalentModifierMask = [.command] // shown only; the Repository menu owns ⇧⌘B

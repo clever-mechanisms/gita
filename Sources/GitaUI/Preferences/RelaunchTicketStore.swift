@@ -1,4 +1,5 @@
 import Foundation
+import GitaIdentity
 
 /// The hand-over between an app restarting for a new language and its replacement: the predecessor's process and a
 /// token passed on the replacement's command line, plus the repository requests that arrived while it restarted.

@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 extension FlightRecorderService {
     private func validateOID(_ oid: String) throws {

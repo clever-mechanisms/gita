@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 extension SpeculativeGitService {
     public func previewConflictedFile(

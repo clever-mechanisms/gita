@@ -1,4 +1,5 @@
 import AppKit
+import GitaIdentity
 import ServiceManagement
 
 /// Open at Login. Reading status never registers the app or opens System Settings.

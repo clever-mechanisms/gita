@@ -5,8 +5,8 @@ import AppKit
 final class AboutSettingsPane: SettingsPaneContent {
     let contentView: AboutContentView
 
-    init(environment: SettingsEnvironment, configuration: AboutConfiguration? = nil) {
-        var resolved = configuration ?? AboutConfiguration()
+    init(environment: SettingsEnvironment, configuration: AboutConfiguration) {
+        var resolved = configuration
         resolved.openURL = environment.system.openURL
         contentView = AboutContentView(configuration: resolved)
         super.init(environment: environment)

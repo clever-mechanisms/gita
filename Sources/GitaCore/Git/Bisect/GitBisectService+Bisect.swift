@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Visual `git bisect` lifecycle commands and state inspection.
 struct GitBisectService: Sendable {

@@ -1,5 +1,6 @@
 import AppKit
 import GitaCore
+import GitaIdentity
 import UserNotifications
 
 /// Who a notification is about, shown as its mark: the coding agent (Claude, Codex…) or the service (GitHub, Vercel).

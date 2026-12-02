@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Reflog inspection and recovery helpers (read reflog, detect orphaned commits, per-file diff, create branch).
 struct GitReflogService: Sendable {

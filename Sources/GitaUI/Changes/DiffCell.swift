@@ -14,23 +14,8 @@ final class DiffCell: NSView {
         static let numberHeight: CGFloat = 16
         static let textX: CGFloat = 92
         static let fontSize: CGFloat = 11
-        static let tintAlpha: CGFloat = 0.14
-        static let wordTintAlpha: CGFloat = 0.30
     }
 
-    private static let tints: [Character: NSColor] = [
-        "+": NSColor.systemGreen.withAlphaComponent(Metrics.tintAlpha),
-        "-": NSColor.systemRed.withAlphaComponent(Metrics.tintAlpha),
-        "@": NSColor.systemBlue.withAlphaComponent(Metrics.tintAlpha),
-    ]
-    private static let wordTints: [Character: NSColor] = [
-        "+": NSColor.systemGreen.withAlphaComponent(Metrics.wordTintAlpha),
-        "-": NSColor.systemRed.withAlphaComponent(Metrics.wordTintAlpha),
-    ]
-    private static let gutterBars: [Character: NSColor] = [
-        "+": .systemGreen,
-        "-": .systemRed,
-    ]
     static let findFill = NSColor.systemYellow.withAlphaComponent(0.28)
     static let activeFindFill = Theme.needsInput.withAlphaComponent(0.55)
     private static let baselineLayout = NSLayoutManager()
@@ -38,10 +23,6 @@ final class DiffCell: NSView {
     /// Where the line numbers' grey gutter ends.
     static let gutterWidth = Metrics.gutterWidth
     static let gutterFill = NSColor.quaternaryLabelColor.withAlphaComponent(0.08)
-
-    static func tintColor(for kind: Character) -> NSColor? { tints[kind] }
-    static func wordTintColor(for kind: Character) -> NSColor? { wordTints[kind] }
-    static func gutterBarColor(for kind: Character) -> NSColor? { gutterBars[kind] }
 
     var line: DiffLine? {
         didSet { refreshDisplay() }
@@ -145,13 +126,13 @@ final class DiffCell: NSView {
 
     override func draw(_: NSRect) {
         guard let line else { return }
-        if let tint = Self.tints[line.kind] {
+        if let tint = DiffLineColors.tintColor(for: line.kind) {
             tint.setFill()
             bounds.fill()
         }
         Self.gutterFill.setFill()
         NSRect(x: 0, y: 0, width: Metrics.gutterWidth, height: bounds.height).fill()
-        if let bar = Self.gutterBars[line.kind] {
+        if let bar = DiffLineColors.gutterBarColor(for: line.kind) {
             bar.setFill()
             NSRect(x: 0, y: 0, width: Metrics.gutterBarWidth, height: bounds.height).fill()
         }
@@ -249,7 +230,7 @@ final class DiffCell: NSView {
         guard let attributed = CFAttributedStringCreate(nil, input.shownText as CFString, attributes as CFDictionary)
         else { return }
         let ctLine = CTLineCreateWithAttributedString(attributed)
-        if let wordColor = wordTintColor(for: input.kind) {
+        if let wordColor = DiffLineColors.wordTintColor(for: input.kind) {
             for range in wordRanges {
                 fillRange(range, in: ctLine, originX: input.originX, rowHeight: input.rect.height, color: wordColor)
             }

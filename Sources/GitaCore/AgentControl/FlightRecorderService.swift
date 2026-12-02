@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 public actor FlightRecorderService {
     let runner: any CommandRunning

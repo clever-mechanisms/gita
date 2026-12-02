@@ -246,12 +246,12 @@ struct ReferenceMenuBuilder {
             switch reference.kind {
             case .branch:
                 [
-                    (String(localized: "Rename Branch…"), #selector(RepositoryCommandResponder.renameBranch(_:))),
-                    (String(localized: "Set Upstream…"), #selector(RepositoryCommandResponder.setBranchUpstream(_:))),
-                    (String(localized: "Delete Local Branch…"), #selector(RepositoryCommandResponder.deleteBranch(_:))),
+                    (String(localized: "Rename Branch…"), #selector(RepositoryMenuActions.renameBranch(_:))),
+                    (String(localized: "Set Upstream…"), #selector(RepositoryMenuActions.setBranchUpstream(_:))),
+                    (String(localized: "Delete Local Branch…"), #selector(RepositoryMenuActions.deleteBranch(_:))),
                 ]
-            case .tag: [(String(localized: "Delete Local Tag…"), #selector(RepositoryCommandResponder.deleteTag(_:)))]
-            case .remote: [(String(localized: "Manage Remotes…"), #selector(RepositoryCommandResponder.manageRemotes))]
+            case .tag: [(String(localized: "Delete Local Tag…"), #selector(RepositoryMenuActions.deleteTag(_:)))]
+            case .remote: [(String(localized: "Manage Remotes…"), #selector(RepositoryMenuActions.manageRemotes))]
             }
         for (title, action) in manage {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: "")

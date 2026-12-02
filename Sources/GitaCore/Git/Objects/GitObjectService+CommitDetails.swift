@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 extension GitObjectService {
     func commitDetails(ref: String) async throws -> CommitDetails {

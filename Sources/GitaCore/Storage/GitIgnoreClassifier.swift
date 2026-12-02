@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 struct GitIgnoreClassifier: Sendable {
     private let git: StorageGit

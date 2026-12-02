@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Reference writes. Each re-reads its reviewed reference inside the mutation gate and refuses any change since.
 extension GitReferenceService {

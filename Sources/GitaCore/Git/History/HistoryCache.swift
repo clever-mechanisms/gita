@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// What one walked history depends on: the ref tips, HEAD, shallow/graft metadata, page size and branch scope.
 /// Working-file changes affect status, not immutable commit objects.

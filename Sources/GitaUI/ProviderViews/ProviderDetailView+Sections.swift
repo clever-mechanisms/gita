@@ -13,7 +13,7 @@ extension ProviderDetailView {
             let merged = value.lifecycle == .merged
             let icon = Deck.icon(
                 merged ? "arrow.triangle.merge" : "arrow.triangle.pull", size: 12,
-                color: summary.map(ProviderStatusLabel.pullRequestColor) ?? Theme.success)
+                color: summary.map(HistoryChips.pullRequestColor) ?? Theme.success)
             addHeader(icon: icon, title: "#\(value.number) \(value.title)") { [item] in value.url ?? item.url }
         }
         var rows: [Row] = []

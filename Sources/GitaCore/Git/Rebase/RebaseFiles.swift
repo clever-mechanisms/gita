@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 /// Descriptor-relative, no-follow access for every directory component. Private
 /// session files must be owned by this user and may not be hard-linked or shared.

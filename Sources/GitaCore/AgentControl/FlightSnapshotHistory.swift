@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 struct FlightSnapshotMetadata: Sendable {
     let trigger: FlightSnapshotTrigger

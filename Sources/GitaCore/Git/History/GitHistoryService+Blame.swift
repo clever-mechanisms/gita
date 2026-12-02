@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import GitaSupport
 
 /// A parsed chunk of streamed blame hunks and newly encountered commit metadata.
 struct BlameChunk: Sendable, Equatable {

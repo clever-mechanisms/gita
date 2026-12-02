@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// `ls-files --stage -z` and `ls-tree -r -z` records, keyed by path.
 enum TreeEntries {

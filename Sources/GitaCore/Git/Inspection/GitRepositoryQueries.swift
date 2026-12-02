@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 import os
 
 /// Repository reads and shared command presets. The installed Git's object-access capability is

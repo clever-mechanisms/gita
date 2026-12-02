@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Commit, switch and create branches.
 extension GitWorkingTreeService {

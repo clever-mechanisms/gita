@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 struct GitStashesService: Sendable {
     let queries: GitRepositoryQueries

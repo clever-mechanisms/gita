@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Remote URLs for display and for the web-page links, from configuration only.
 extension GitRemoteService {

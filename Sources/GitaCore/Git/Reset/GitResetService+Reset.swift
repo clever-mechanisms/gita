@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 /// Reset HEAD (soft, mixed or hard) to a reviewed commit, only if nothing the review covered has changed.
 struct GitResetService: Sendable {

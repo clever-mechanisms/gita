@@ -1,4 +1,5 @@
 import Foundation
+import GitaSupport
 
 extension GitOperationInspection {
     func operationState() async throws -> GitOperationState? { try await operationContext().state }

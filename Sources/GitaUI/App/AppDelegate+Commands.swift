@@ -1,25 +1,12 @@
 import AppKit
 import GitaCore
 
-/// What the main window's toolbar needs from the app shell: the active model, validation, the selected tab's
-/// commands and the panes it toggles.
-@MainActor
-protocol MainToolbarHost: NSToolbarItemValidation {
-    var model: AppModel { get }
-    var commands: RepositoryCommandResponder { get }
-    func toggleRepositorySidebar()
-    func toggleAgentsPane()
-    func showAgentsPane()
-    /// File ▸ Workspace: switch, New, Rename and Delete.
-    func workspaceSwitcherMenu() -> NSMenu?
-    func pillDropOperation(for pasteboard: NSPasteboard) -> NSDragOperation
-    func performPillDrop(from pasteboard: NSPasteboard, anchor: NSView) -> Bool
-}
-
 /// Each repository tab's Git commands live in its own `RepositoryCommandResponder`. The selected tab's (the resting
 /// model's while no window is open) follows the application in the responder chain, so the menus' nil-targeted Git
 /// items reach it whichever window is key, and its tab view sends its menus' commands to it.
 extension AppDelegate: RepositoryCommandHost, MainToolbarHost, SettingsShell {
+    var toolbarResponder: NSResponder & ToolbarMenuCommands { commands }
+
     /// The selected tab's commands.
     var commands: RepositoryCommandResponder { commands(for: model) }
 
