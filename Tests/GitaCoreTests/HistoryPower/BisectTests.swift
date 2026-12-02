@@ -28,8 +28,21 @@ struct HistoryPowerBisectTests {
         #expect(parsed?.commitID == sha)
         #expect(parsed?.subject == "Introduce regression")
 
+        // Git 2.55+ single-quotes bisect terms in both BISECT_LOG and stdout.
+        let quotedLog = [
+            "git bisect start",
+            "# status: waiting for both 'good' and 'bad' commits",
+            "# first 'bad' commit: [\(sha)] Introduce regression",
+        ]
+        let parsedQuoted = BisectStateReader.parseCulprit(from: quotedLog)
+        #expect(parsedQuoted?.commitID == sha)
+        #expect(parsedQuoted?.subject == "Introduce regression")
+        #expect(BisectStateReader.parseCulprit(from: ["# possible first 'bad' commit: [\(sha)] Skipped"]) == nil)
+
         let output = "\(sha) is the first bad commit\ncommit \(sha)\n"
         #expect(BisectStateReader.parseCulpritFromOutput(output) == sha)
+        let quotedOutput = "\(sha) is the first 'bad' commit\ncommit \(sha)\n"
+        #expect(BisectStateReader.parseCulpritFromOutput(quotedOutput) == sha)
 
         let terms = BisectStateReader.parseTerms(from: Data("new\nold\n".utf8))
         #expect(terms.bad == "new")
@@ -37,6 +50,11 @@ struct HistoryPowerBisectTests {
 
         let customLog = ["# first new commit: [\(sha)] Fixed feature"]
         #expect(BisectStateReader.parseCulprit(from: customLog, badTerm: "new")?.commitID == sha)
+        let customQuotedLog = ["# first 'new' commit: [\(sha)] Fixed feature"]
+        #expect(BisectStateReader.parseCulprit(from: customQuotedLog, badTerm: "new")?.commitID == sha)
+        #expect(
+            BisectStateReader.parseCulpritFromOutput("\(sha) is the first 'new' commit\n", badTerm: "new") == sha
+        )
 
         // Verify BisectStateReader reads BISECT_TERMS + custom refs on disk.
         let tempDir = FileManager.default.temporaryDirectory

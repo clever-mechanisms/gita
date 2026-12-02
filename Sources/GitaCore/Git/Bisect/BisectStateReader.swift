@@ -74,14 +74,15 @@ enum BisectStateReader {
         return Int(ceil(log2(Double(remainingCommits))))
     }
 
-    /// Parses Git's `# first <badTerm> commit: [<sha>] <subject>` line from `BISECT_LOG`.
+    /// Parses Git's `# first <badTerm> commit: [<sha>] <subject>` line from `BISECT_LOG`
+    /// (Git 2.55+ single-quotes `<badTerm>`: `# first '<badTerm>' commit: [<sha>] <subject>`).
     static func parseCulprit(
         from logLines: [String], badTerm: String = "bad"
     ) -> (commitID: String, subject: String)? {
-        let prefix = "# first \(badTerm) commit: ["
+        let prefixes = ["# first \(badTerm) commit: [", "# first '\(badTerm)' commit: ["]
         for line in logLines.reversed() {
-            guard let range = line.range(of: prefix) else { continue }
-            let remainder = line[range.upperBound...]
+            guard let prefix = prefixes.first(where: { line.hasPrefix($0) }) else { continue }
+            let remainder = line.dropFirst(prefix.count)
             guard let closeBracket = remainder.firstIndex(of: "]") else { continue }
             let sha = String(remainder[..<closeBracket])
             guard GitParsers.isObjectID(sha) else { continue }
@@ -92,11 +93,12 @@ enum BisectStateReader {
         return nil
     }
 
-    /// Parses a culprit SHA from `git bisect` stdout (`<sha> is the first <badTerm> commit`).
+    /// Parses a culprit SHA from `git bisect` stdout (`<sha> is the first <badTerm> commit`, or
+    /// `<sha> is the first '<badTerm>' commit` in Git 2.55+).
     static func parseCulpritFromOutput(_ text: String, badTerm: String = "bad") -> String? {
-        let suffix = " is the first \(badTerm) commit"
+        let suffixes = [" is the first \(badTerm) commit", " is the first '\(badTerm)' commit"]
         for line in GitOutput.lines(text) {
-            guard line.hasSuffix(suffix) else { continue }
+            guard let suffix = suffixes.first(where: { line.hasSuffix($0) }) else { continue }
             let candidate = String(line.dropLast(suffix.count)).trimmingCharacters(in: .whitespaces)
             if GitParsers.isObjectID(candidate) { return candidate }
         }
