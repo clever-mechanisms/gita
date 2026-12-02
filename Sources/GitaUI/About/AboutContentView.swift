@@ -216,6 +216,7 @@ final class AboutContentView: NSView {
 
     private func linkItems() -> [LinkItem] {
         let symbol: (String) -> NSImage? = { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+        let bugReport = BugReport.url(summary: AppInfo.bugReportSummary)
         var items: [LinkItem] = [
             LinkItem(
                 title: Website.host ?? "", actionTitle: String(localized: "Website"), image: symbol("globe"),
@@ -232,7 +233,7 @@ final class AboutContentView: NSView {
                 id: "about.repositoryLink", url: Website.repository),
             LinkItem(
                 title: String(localized: "File a bug report"), actionTitle: String(localized: "Report Bug"),
-                image: symbol("ladybug"), id: "about.issuesLink", url: BugReport.url()),
+                image: symbol("ladybug"), id: "about.issuesLink", url: bugReport),
         ]
         if let noticesURL {
             items.append(

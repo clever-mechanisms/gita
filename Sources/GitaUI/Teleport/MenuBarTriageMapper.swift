@@ -18,7 +18,7 @@ enum MenuBarTriageMapper {
             let repoName = repositoryName(for: item.repository, in: state)
             switch item.kind {
             case .agentWaiting(let tool, let sessionID):
-                let home = state.sessions.first { $0.id == sessionID }.map(PanelRowBuilder.home) ?? item.repository
+                let home = state.sessions.first { $0.id == sessionID }.map(\.monitoringRoot) ?? item.repository
                 let agentRepoName = repositoryName(for: home, in: state)
                 let jump = AgentTerminalJumpTarget(
                     workspaceID: workspaceByRepo[MenuPanelState.Repository.id(item.repository)] ?? "",

@@ -90,8 +90,6 @@ import GitaCore
         primary.keyEquivalent = "\r"
         sheet.fit()
     }
-
-    static func makeBadgeView() -> ConflictRiskBadgeView { ConflictRiskBadgeView() }
 }
 
 private final class PreviewSheetController: NSViewController {

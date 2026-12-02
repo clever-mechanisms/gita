@@ -71,3 +71,18 @@ final class TeleportFacade {
         set { quickLookController.onOpenFullInMainWindow = newValue }
     }
 }
+
+extension TeleportFacade: MenuBarTriageProviding {
+    func rows(
+        for state: MenuPanelState, limit: Int, reveal: @escaping (String) -> Void
+    )
+        -> [(view: NSView, attentionID: String?)]
+    {
+        let items = MenuBarTriageMapper.items(from: state).prefix(limit)
+        retainTriageItems(Set(items.map(\.id)))
+        return items.map { item in
+            let row = makeTriageRowView(for: item) { reveal($0.sessionID) }.view
+            return (row, MenuBarTriageMapper.attentionID(for: item))
+        }
+    }
+}

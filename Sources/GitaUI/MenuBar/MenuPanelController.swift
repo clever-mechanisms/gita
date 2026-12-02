@@ -7,7 +7,7 @@ import GitaCore
 @MainActor
 final class MenuPanelController: NSViewController {
     private let actions: MenuPanelActions
-    private let teleport: TeleportFacade?
+    private let teleport: (any MenuBarTriageProviding)?
     private let triageStack = Deck.vstack([], spacing: PanelCard.attentionGap)
     private lazy var triageHeight = triageStack.heightAnchor.constraint(equalToConstant: 0)
     private(set) var page = PanelPage.inbox
@@ -43,7 +43,7 @@ final class MenuPanelController: NSViewController {
     static let headerHeight: CGFloat = 38, footerHeight: CGFloat = 34, problemLineHeight: CGFloat = 24
     private static let inset: CGFloat = 14, listBottom: CGFloat = 4
 
-    init(actions: MenuPanelActions, teleport: TeleportFacade? = nil) {
+    init(actions: MenuPanelActions, teleport: (any MenuBarTriageProviding)? = nil) {
         self.actions = actions
         self.teleport = teleport
         super.init(nibName: nil, bundle: nil)
@@ -263,24 +263,15 @@ final class MenuPanelController: NSViewController {
             triageStack.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
-        guard page == .inbox, let teleport else {
+        let rows =
+            page == .inbox ? teleport?.rows(for: state, limit: 4) { [weak self] in self?.perform(.reveal($0)) } : nil
+        guard let rows, !rows.isEmpty else {
             triageStack.isHidden = true
             triageHeight.constant = 0
             triageHeight.isActive = true
             return []
         }
-        let items = Array(MenuBarTriageMapper.items(from: state).prefix(4))
-        teleport.retainTriageItems(Set(items.map(\.id)))
-        guard !items.isEmpty else {
-            triageStack.isHidden = true
-            triageHeight.constant = 0
-            triageHeight.isActive = true
-            return []
-        }
-        for item in items {
-            let row = teleport.makeTriageRowView(for: item) { [weak self] target in
-                self?.perform(.reveal(target.sessionID))
-            }.view
+        for (row, _) in rows {
             triageStack.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: triageStack.widthAnchor, constant: -2 * PanelCard.margin).isActive =
                 true
@@ -290,7 +281,7 @@ final class MenuPanelController: NSViewController {
         triageStack.layoutSubtreeIfNeeded()
         triageHeight.constant = ceil(triageStack.fittingSize.height)
         triageHeight.isActive = true
-        return Set(items.compactMap(MenuBarTriageMapper.attentionID))
+        return Set(rows.compactMap(\.attentionID))
     }
 
     // MARK: Actions

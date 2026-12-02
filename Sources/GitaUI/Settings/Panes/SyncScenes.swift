@@ -31,7 +31,7 @@ enum SyncScenes {
     /// `still` on the scene's panel, `amount` (0…1) of the way from `previous`. Within one situation the operation
     /// slides commits and labels into place (`moves`); otherwise, and with reduced motion, the pictures cross-fade.
     static func card(_ still: Still, from previous: Still?, amount: CGFloat, moves: Bool, in bounds: NSRect) {
-        SetupScenes.panel(bounds)
+        IllustrationCanvas.panel(bounds)
         let body = bounds.insetBy(dx: 14, dy: 12)
         let graph = NSRect(
             x: body.minX, y: body.minY + headerHeight + gap, width: body.width,
@@ -79,10 +79,10 @@ enum SyncScenes {
     private static func words(_ still: Still, in body: NSRect, below top: CGFloat, alpha: CGFloat) {
         guard alpha > 0.01 else { return }
         let words = Words(still)
-        let tagWidth = SetupScenes.pillWidth(words.tag, image: false)
-        SetupScenes.pill(
+        let tagWidth = IllustrationCanvas.pillWidth(words.tag, image: false)
+        IllustrationCanvas.pill(
             words.tag, at: NSPoint(x: body.maxX - tagWidth, y: body.minY), color: words.tagColor, alpha: alpha)
-        SetupScenes.text(
+        IllustrationCanvas.text(
             words.title, at: NSPoint(x: body.minX, y: body.minY + 2), font: Theme.captionEmphasis,
             color: Theme.secondaryText, alpha: alpha, width: max(0, body.width - tagWidth - 8))
         let paragraph = NSMutableParagraphStyle()

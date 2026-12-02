@@ -29,7 +29,7 @@ extension SetupScenes {
         Theme.toolbar.setFill()
         NSBezierPath(roundedRect: bar, xRadius: 6, yRadius: 6).fill()
         if rect.width > 420 {
-            text(
+            IllustrationCanvas.text(
                 "Gitā    "
                     + [String(localized: "File"), String(localized: "Edit"), String(localized: "View")].joined(
                         separator: "    "), at: NSPoint(x: bar.minX + 12, y: bar.minY + 5), font: Theme.captionEmphasis,
@@ -56,8 +56,9 @@ extension SetupScenes {
     /// The right of the menu bar: the clock, battery and Wi-Fi, then Gitā's guitar with its count and, while
     /// something needs attention, the orange dot. Returns the guitar's item.
     private static func statusItem(in bar: NSRect, open: CGFloat, attention: CGFloat) -> NSRect {
-        var x = bar.maxX - 10 - textWidth("9:41", font: Theme.captionEmphasis)
-        text("9:41", at: NSPoint(x: x, y: bar.minY + 5), font: Theme.captionEmphasis, color: Theme.text)
+        var x = bar.maxX - 10 - IllustrationCanvas.textWidth("9:41", font: Theme.captionEmphasis)
+        IllustrationCanvas.text(
+            "9:41", at: NSPoint(x: x, y: bar.minY + 5), font: Theme.captionEmphasis, color: Theme.text)
         for (symbol, width) in [("battery.75", 20), ("wifi", 16)] as [(String, CGFloat)] {
             x -= width + 10
             Deck.symbol(symbol, size: 11, color: Theme.text)?.draw(
@@ -66,7 +67,7 @@ extension SetupScenes {
         }
         let count = "2"
         let countFont = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
-        let countWidth = textWidth(count, font: countFont)
+        let countWidth = IllustrationCanvas.textWidth(count, font: countFont)
         let item = NSRect(
             x: x - 14 - (18 + 2 + countWidth + 10), y: bar.minY + 2, width: 18 + 2 + countWidth + 10, height: 20)
         if open > 0.01 {
@@ -79,7 +80,8 @@ extension SetupScenes {
         context?.scaleBy(x: 1, y: -1)
         MenuIcon.drawGlyph(Theme.text)
         NSGraphicsContext.restoreGraphicsState()
-        text(count, at: NSPoint(x: item.minX + 20, y: bar.minY + 4), font: countFont, color: Theme.text)
+        IllustrationCanvas.text(
+            count, at: NSPoint(x: item.minX + 20, y: bar.minY + 4), font: countFont, color: Theme.text)
         if attention > 0.01 {
             Theme.needsInput.withAlphaComponent(attention).setFill()
             NSBezierPath(ovalIn: NSRect(x: item.minX + 24 + countWidth, y: bar.midY - 3, width: 6, height: 6)).fill()
@@ -103,11 +105,11 @@ extension SetupScenes {
         ]
         for (index, line) in lines.enumerated() {
             let y = rect.minY + 8 + CGFloat(index) * 34
-            node(NSPoint(x: rect.minX + 16, y: y + 9), color: line.2, alpha: alpha)
-            text(
+            IllustrationCanvas.node(NSPoint(x: rect.minX + 16, y: y + 9), color: line.2, alpha: alpha)
+            IllustrationCanvas.text(
                 line.0, at: NSPoint(x: rect.minX + 30, y: y), font: Theme.bodyEmphasis, color: Theme.text,
                 alpha: alpha, width: rect.width - 40)
-            text(
+            IllustrationCanvas.text(
                 line.1, at: NSPoint(x: rect.minX + 30, y: y + 15), font: Theme.caption, color: Theme.secondaryText,
                 alpha: alpha, width: rect.width - 40)
         }
@@ -125,14 +127,14 @@ extension SetupScenes {
             in: NSRect(x: rect.minX + 10, y: rect.minY + 10, width: 30, height: 30), from: .zero,
             operation: .sourceOver, fraction: alpha, respectFlipped: true, hints: nil)
         let now = String(localized: "now")
-        let nowWidth = textWidth(now, font: Theme.caption)
-        text(
+        let nowWidth = IllustrationCanvas.textWidth(now, font: Theme.caption)
+        IllustrationCanvas.text(
             now, at: NSPoint(x: rect.maxX - 10 - nowWidth, y: rect.minY + 8), font: Theme.caption,
             color: Theme.secondaryText, alpha: alpha)
-        text(
+        IllustrationCanvas.text(
             String(localized: "Claude Code needs input"), at: NSPoint(x: rect.minX + 48, y: rect.minY + 8),
             font: Theme.bodyEmphasis, color: Theme.text, alpha: alpha, width: rect.width - 66 - nowWidth)
-        text(
+        IllustrationCanvas.text(
             "gita-app · feature/navigation", at: NSPoint(x: rect.minX + 48, y: rect.minY + 26), font: Theme.caption,
             color: Theme.secondaryText, alpha: alpha, width: rect.width - 58)
     }

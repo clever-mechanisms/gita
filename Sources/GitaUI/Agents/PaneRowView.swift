@@ -15,7 +15,9 @@ final class PaneRowView: RowView {
     private static let lineHeight: CGFloat = 46
     private static let left: CGFloat = 14, right: CGFloat = 12, top: CGFloat = 6, second: CGFloat = 25
 
-    init(row: AgentsPaneView.Row, expanded: Bool, now: Date = Date()) {
+    init(
+        row: AgentsPaneView.Row, expanded: Bool, now: Date = Date(), folderActions: (URL) -> [NSView] = { _ in [] }
+    ) {
         self.row = row
         title = Self.label(
             Self.titleText(row), middle: true,
@@ -38,7 +40,9 @@ final class PaneRowView: RowView {
         line.clipsToBounds = true
         for view in [mark, title, agent, running] as [NSView] { line.addSubview(view) }
         var views: [NSView] = [line]
-        if expanded { views.append(PaneDetail(row: row, owner: { [weak self] in self?.owner })) }
+        if expanded {
+            views.append(PaneDetail(row: row, owner: { [weak self] in self?.owner }, folderActions: folderActions))
+        }
         let stack = Deck.vstack(views, spacing: 0)
         Deck.pin(stack, in: self)
         line.translatesAutoresizingMaskIntoConstraints = false

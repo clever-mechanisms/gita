@@ -4,9 +4,15 @@ import GitaCore
 /// The opened row: the session's facts, then what to do with it.
 @MainActor
 final class PaneDetail: NSView {
-    init(row: AgentsPaneView.Row, owner: @escaping () -> AgentsPaneView?, now: Date = Date()) {
+    init(
+        row: AgentsPaneView.Row, owner: @escaping () -> AgentsPaneView?, folderActions: (URL) -> [NSView],
+        now: Date = Date()
+    ) {
         super.init(frame: .zero)
-        let views: [NSView] = [Self.grid(PaneFacts.make(row, now: now)), WrapRow(Self.actions(row, owner: owner))]
+        let views: [NSView] = [
+            Self.grid(PaneFacts.make(row, now: now)),
+            WrapRow(Self.actions(row, owner: owner, folderActions: folderActions)),
+        ]
         let stack = Deck.vstack(views, spacing: 10)
         stack.edgeInsets = NSEdgeInsets(top: 0, left: 14, bottom: 12, right: 12)
         for view in views {
@@ -20,7 +26,9 @@ final class PaneDetail: NSView {
 
     /// Show in the agent's app (only when it is known: naming it beats a vague "terminal"), Show in History, open in
     /// the terminal and editor, and open in a new tab unless this window already shows the checkout.
-    private static func actions(_ row: AgentsPaneView.Row, owner: @escaping () -> AgentsPaneView?) -> [NSView] {
+    private static func actions(
+        _ row: AgentsPaneView.Row, owner: @escaping () -> AgentsPaneView?, folderActions: (URL) -> [NSView]
+    ) -> [NSView] {
         let folder = URL(fileURLWithPath: row.checkoutPath, isDirectory: true)
         var actions: [NSView] = []
         if let session = row.session, let host = WindowAgents.shared.hostApp(session) {
@@ -35,22 +43,7 @@ final class PaneDetail: NSView {
                 String(localized: "Show in History"),
                 icon: Deck.symbol(Section.history.symbol, size: 13, color: Theme.secondaryText)
             ) { owner()?.onShowInHistory?(row) })
-        if let terminal = OpenIn.terminalChoice() {
-            let name = terminal.name
-            let button = PartsButton.app(String(localized: "Open in \(name)"), icon: terminal.icon) {
-                OpenIn.terminal(folder)
-            }
-            button.toolTip = String(localized: "Opens a new \(name) window in this folder.")
-            actions.append(button)
-        }
-        if let editor = OpenIn.editorApp {
-            let name = OpenIn.name(editor)
-            let button = PartsButton.app(
-                String(localized: "Open in \(name)"), icon: NSWorkspace.shared.icon(forFile: editor.path)
-            ) { OpenIn.editor(folder) }
-            button.toolTip = String(localized: "Opens this folder in \(name).")
-            actions.append(button)
-        }
+        actions += folderActions(folder)
         if !row.isOpenHere {
             let button = PartsButton.app(
                 String(localized: "Open in New Tab"),

@@ -29,10 +29,7 @@ final class InteractiveRebaseController: ReviewSheetController, NSTableViewDataS
     private let onLoad: @MainActor () async throws -> GitInteractiveRebasePlan
     private let onMessage: @MainActor (String) async throws -> String
     private let onApply: @MainActor (GitInteractiveRebasePlan, [GitRebaseStep]) async throws -> Void
-    let speculativeService: SpeculativeGitService?
-    let riskBadge = SpeculativeGitFacade.makeBadgeView()
-    var speculativePresenter: SpeculativePreviewPresenter?
-    var lastSimulatedKey: String?
+    private let preview: (any MergePreviewProviding)?
     let chrome: SheetChrome
     let table = NSTableView()
     let tableContainer = NSView()
@@ -60,14 +57,14 @@ final class InteractiveRebaseController: ReviewSheetController, NSTableViewDataS
     init(
         base: GitCommit,
         initialActions: [String: GitRebaseAction] = [:],
-        speculativeService: SpeculativeGitService? = nil,
+        preview: (any MergePreviewProviding)? = nil,
         onLoad: @escaping @MainActor () async throws -> GitInteractiveRebasePlan,
         onMessage: @escaping @MainActor (String) async throws -> String,
         onApply: @escaping @MainActor (GitInteractiveRebasePlan, [GitRebaseStep]) async throws -> Void
     ) {
         self.base = base
         self.initialActions = initialActions
-        self.speculativeService = speculativeService
+        self.preview = preview
         self.onLoad = onLoad
         self.onMessage = onMessage
         self.onApply = onApply
@@ -75,7 +72,10 @@ final class InteractiveRebaseController: ReviewSheetController, NSTableViewDataS
             title: String(localized: "Edit Commits"),
             layout: SheetChrome.Layout(width: Metrics.width, minimumHeight: 180), identifier: "rebase")
         super.init(sheet: chrome.window)
-        configureSpeculativeRisk()
+        preview?.onOpen = { [weak self] in
+            guard let self, let window, review == .current, !plan.steps.isEmpty else { return }
+            self.preview?.present(on: window, onto: base.id, steps: plan.steps)
+        }
         buildInterface()
         updateControls()
     }
@@ -96,10 +96,9 @@ final class InteractiveRebaseController: ReviewSheetController, NSTableViewDataS
         bind(downButton, #selector(moveCommitLater))
         upButton.setAccessibilityLabel(String(localized: "Move selected commit earlier"))
         downButton.setAccessibilityLabel(String(localized: "Move selected commit later"))
-        let barViews: [NSView] =
-            speculativeService == nil
-            ? [orderLabel, SheetChrome.spacer(), upButton, downButton]
-            : [orderLabel, riskBadge, SheetChrome.spacer(), upButton, downButton]
+        var barViews: [NSView] = [orderLabel]
+        if let preview { barViews.append(preview.badge) }
+        barViews += [SheetChrome.spacer(), upButton, downButton]
         chrome.add(Style.stack(barViews), height: 28)
         buildTable()
         chrome.add(tableContainer, height: Metrics.minimumTable)
@@ -122,7 +121,7 @@ final class InteractiveRebaseController: ReviewSheetController, NSTableViewDataS
     override func sheetDidPresent() { loadPlan() }
     override func cancelLoads() {
         planLoads.cancel()
-        cancelSpeculativeRisk()
+        preview?.cancel()
         if review.isLoading { review = .unread }
         for read in messageQueue.removeAll() { read.cancel() }
     }
@@ -217,7 +216,11 @@ final class InteractiveRebaseController: ReviewSheetController, NSTableViewDataS
             minimum: Metrics.minimumTable)
         guard !activity.isFinishing else { return }
         chrome.show(plan.status(activity, progress))
-        refreshSpeculativeRisk()
+        if review == .current, !plan.steps.isEmpty {
+            preview?.update(onto: base.id, steps: plan.steps)
+        } else {
+            preview?.cancel()
+        }
     }
 
     // MARK: Actions
@@ -254,7 +257,7 @@ final class InteractiveRebaseController: ReviewSheetController, NSTableViewDataS
             keepEditingFirst: true)
     }
     override func sheetWillFinish() {
-        cancelSpeculativeRisk()
+        preview?.cancel()
         window?.isDocumentEdited = false
         editor.undoManager?.removeAllActions()
     }

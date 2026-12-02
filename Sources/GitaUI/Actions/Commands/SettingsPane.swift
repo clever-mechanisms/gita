@@ -1,13 +1,7 @@
-import AppKit
-
-/// Deep-link targets inside a Settings pane.
-enum SettingsAnchor: Hashable {
-    case remoteUpdates
-    case performance
-}
+import Foundation
 
 /// Settings ▸ sidebar panes. Raw values are stored in `Preference.settingsPane`.
-enum SettingsPane: String, CaseIterable {
+enum SettingsPane: String, CaseIterable, CommandPaletteSource {
     case general, appearance, history, git, customActions, externalTools, integrations, agents, shortcuts,
         notifications, menuBar, about
 
@@ -46,20 +40,6 @@ enum SettingsPane: String, CaseIterable {
     /// AI Agents' symbol, also before the coding-agent groups elsewhere in Settings.
     static let agentsSymbol = "sparkles"
 
-    @MainActor func makeContent(_ environment: SettingsEnvironment) -> SettingsPaneContent {
-        switch self {
-        case .general: GeneralSettingsPane(environment: environment)
-        case .appearance: AppearanceSettingsPane(environment: environment)
-        case .history: HistorySettingsPane(environment: environment)
-        case .git: GitSettingsPane(environment: environment)
-        case .customActions: CustomActionsSettingsPane(environment: environment)
-        case .externalTools: ExternalToolsSettingsPane(environment: environment)
-        case .integrations: IntegrationsSettingsPane(environment: environment)
-        case .agents: AgentsSettingsPane(environment: environment)
-        case .shortcuts: ShortcutsSettingsPane(environment: environment)
-        case .notifications: NotificationSettingsPane(environment: environment)
-        case .menuBar: MenuBarSettingsPane(environment: environment)
-        case .about: AboutSettingsPane(environment: environment)
-        }
-    }
+    var paletteID: String { "settings.\(rawValue)" }
+    var paletteSymbol: String { symbol }
 }

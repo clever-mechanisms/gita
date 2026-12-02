@@ -35,7 +35,10 @@ final class AgentsPaneView: NSView, NSSearchFieldDelegate {
         return button
     }()
 
-    init(frame frameRect: NSRect = .zero, choices: AgentsPaneChoices = .shared) {
+    private let folderActions: (URL) -> [NSView]
+
+    init(frame frameRect: NSRect, choices: AgentsPaneChoices, folderActions: @escaping (URL) -> [NSView]) {
+        self.folderActions = folderActions
         self.choices = choices
         super.init(frame: frameRect)
         buildChips()
@@ -146,7 +149,7 @@ final class AgentsPaneView: NSView, NSSearchFieldDelegate {
             list.addArrangedSubview(
                 PaneGroupHeader(title: group.title, count: group.rows.count, isCurrent: group.isCurrent))
             for row in group.rows {
-                let view = PaneRowView(row: row, expanded: row.id == expanded)
+                let view = PaneRowView(row: row, expanded: row.id == expanded, folderActions: folderActions)
                 view.onToggle = { [weak self] in self?.toggle(row.id) }
                 view.owner = self
                 list.addArrangedSubview(view)

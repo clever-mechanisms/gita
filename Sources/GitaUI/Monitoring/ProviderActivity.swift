@@ -91,7 +91,7 @@ final class ProviderActivity {
                 $0.isDegraded
             }
             guard let platform else { return nil }
-            let text = "Vercel · " + VercelSignalText.platform(platform)
+            let text = "Vercel · " + platform.healthSummary
             let summary = platform.summary.trimmingCharacters(in: .whitespacesAndNewlines)
             return MenuPanelState.Problem(
                 text: text, toolTip: summary.isEmpty ? text : summary, repository: nil, provider: nil)

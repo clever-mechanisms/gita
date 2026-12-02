@@ -82,3 +82,19 @@ final class ReviewedHunksBarView: NSView {
         return button
     }
 }
+
+extension DiffHunkBar {
+    typealias ReviewAction = Accessory
+}
+
+extension DiffHunkBar.Accessory {
+    @MainActor init(isReviewed: Bool, toggle: @escaping () -> Void) {
+        self.init(reuseKey: isReviewed) { reusable in
+            if let button = reusable as? PartsButton {
+                button.onClick = toggle
+                return button
+            }
+            return ReviewedHunksBarView.makeHunkToggleButton(isReviewed: isReviewed, onToggle: toggle)
+        }
+    }
+}

@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import GitaCore
 
 /// One process-wide view of every coding agent on this Mac (Claude Code, Codex, opencode…), with or without Orca.
@@ -15,7 +15,7 @@ import GitaCore
 @MainActor
 final class AgentMonitor {
     static let shared = AgentMonitor()
-    static var orcaBundleID: String { BrandMarks.orca }
+    nonisolated static let orcaBundleID = "com.stablyai.orca"
 
     /// All live sessions, most urgent first (needs input, working, done, idle), then most recent `stateSince`.
     private(set) var sessions: [AgentSession] = []

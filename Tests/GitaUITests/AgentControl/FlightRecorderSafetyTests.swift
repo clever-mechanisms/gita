@@ -122,16 +122,29 @@ struct AgentControlFlightRecorderSafetyTests {
 
     @Test func historyForgetsEmptyKeysAfterListingAndClearing() async throws {
         let repo = try TemporaryRepository()
-        let history = FlightHistory(service: FlightRecorderService(), root: repo.url)
+        let suite = "GitaUITests.FlightHistory.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let history = FlightHistory(service: FlightRecorderService(), root: repo.url, defaults: defaults)
         let registry = "Gita.AgentControl.FlightHistory." + repo.url.standardizedFileURL.resolvingSymlinksInPath().path
-        defer { UserDefaults.standard.removeObject(forKey: registry) }
         history.remember("gone")
         let turn = try await history.service.captureSnapshot(in: repo.url, key: "retained")
-        history.remember("retained")
+        let legacySuite = suite + ".legacy"
+        let legacy = try #require(UserDefaults(suiteName: legacySuite))
+        defer { legacy.removePersistentDomain(forName: legacySuite) }
+        legacy.set(["retained"], forKey: registry)
+        let selection = "Gita.CommitBucketsWindow.selection." + repo.url.path
+        legacy.set(2, forKey: selection)
+        legacy.set("hunk", forKey: selection + ".item")
+        RepositoryToolDefaults.migrate(from: legacy, to: defaults)
+        #expect(defaults.integer(forKey: selection) == 2)
+        #expect(defaults.string(forKey: selection + ".item") == "hunk")
         #expect(try await history.snapshots() == [turn])
-        #expect(UserDefaults.standard.stringArray(forKey: registry) == ["retained"])
+        #expect(defaults.stringArray(forKey: registry) == ["retained"])
         try await history.clear()
-        #expect(UserDefaults.standard.object(forKey: registry) == nil)
+        RepositoryToolDefaults.migrate(from: legacy, to: defaults)
+        #expect(defaults.object(forKey: registry) == nil)
+        #expect(legacy.stringArray(forKey: registry) == ["retained"])
         #expect(try await history.snapshots().isEmpty)
     }
 }

@@ -71,7 +71,7 @@ enum SceneGraph {
         var layout = Layout(rect: rect, rowHeight: rowHeight, rows: rows, subjectsEnd: subjectsEnd ?? rect.maxX)
         for (index, (commit, row)) in zip(commits, rows).enumerated() {
             let center = NSPoint(x: path.x(row.lane), y: rect.minY + rowHeight * (CGFloat(index) + 0.5))
-            let color = SetupScenes.lane(row.color)
+            let color = IllustrationCanvas.lane(row.color)
             layout.nodes.append(
                 .init(
                     id: commit.id, row: index, center: center, color: color,
@@ -80,7 +80,7 @@ enum SceneGraph {
             for name in commit.labels {
                 layout.labels.append(
                     .init(name: name, row: index, origin: NSPoint(x: x, y: center.y - 9), color: color))
-                x += SetupScenes.pillWidth(name, image: false) + 6
+                x += IllustrationCanvas.pillWidth(name, image: false) + 6
             }
             layout.subjects.append(
                 .init(
@@ -172,7 +172,7 @@ enum SceneGraph {
                 next: index + 1 < rows.count ? rows[index + 1] : nil)
             for stroke in strokes {
                 for element in stroke.elements { GraphCell.add(element, to: context) }
-                context.setStrokeColor(SetupScenes.lane(stroke.color).withAlphaComponent(alpha(index)).cgColor)
+                context.setStrokeColor(IllustrationCanvas.lane(stroke.color).withAlphaComponent(alpha(index)).cgColor)
                 context.strokePath()
             }
             context.restoreGState()
@@ -197,7 +197,7 @@ enum SceneGraph {
 
     private static func draw(_ label: Layout.Label, alpha: CGFloat) {
         guard alpha > 0.01 else { return }
-        SetupScenes.pill(label.name, at: label.origin, color: label.color, alpha: alpha)
+        IllustrationCanvas.pill(label.name, at: label.origin, color: label.color, alpha: alpha)
     }
 
     /// The subject; while its weight changes, the bold one fades in over the regular one.
@@ -206,7 +206,7 @@ enum SceneGraph {
         let width = max(0, end - subject.origin.x)
         for (font, share) in [(Theme.body, 1 - subject.emphasis), (Theme.bodyEmphasis, subject.emphasis)]
         where share > 0.01 {
-            SetupScenes.text(
+            IllustrationCanvas.text(
                 subject.text, at: subject.origin, font: font, color: Theme.text, alpha: alpha * share, width: width)
         }
     }

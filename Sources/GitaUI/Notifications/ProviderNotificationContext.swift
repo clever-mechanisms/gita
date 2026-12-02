@@ -10,7 +10,7 @@ struct ProviderNotificationContext {
     let baseline: Date
     let checkedAt: Date
     /// Clock skew tolerated between the provider and this Mac.
-    static let skew: TimeInterval = 300
+    static let skew = ProviderFeed.clockSkew
 
     init(snapshot: RepositorySnapshot, source: String, baseline: Date, checkedAt: Date) {
         repositoryPath = snapshot.root.standardizedFileURL.resolvingSymlinksInPath().path

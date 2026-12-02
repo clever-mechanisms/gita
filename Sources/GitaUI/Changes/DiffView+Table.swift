@@ -130,7 +130,7 @@ extension DiffView {
                 header: line.text, hunkIndex: hunkIndex, totalHunks: document?.hunks.count ?? 1,
                 showsActions: canAct, isStaged: hunkActionState.isStaged, isEnabled: hunkActionState.isEnabled,
                 fontSize: fontSize))
-        bar.setReviewAction(reviewAction?(hunkIndex))
+        bar.setAccessory(reviewAction?(hunkIndex))
         bar.onStage = { [weak self] in self?.onStageHunk?(hunkIndex) }
         bar.onDiscard = { [weak self] in self?.onDiscardHunk?(hunkIndex) }
         bar.trailingInset = currentTrailingInset

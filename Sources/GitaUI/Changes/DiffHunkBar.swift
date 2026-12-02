@@ -20,26 +20,27 @@ final class DiffHunkBar: NSView {
     let stageButton = PartsButton([], background: .quiet, accessibility: String(localized: "Stage Hunk"))
     let discardButton = PartsButton([], background: .quiet, accessibility: String(localized: "Discard Hunk…"))
 
-    struct ReviewAction {
-        let isReviewed: Bool
-        let toggle: () -> Void
+    struct Accessory {
+        let reuseKey: AnyHashable
+        let view: (_ reusable: NSView?) -> NSView
     }
 
-    private var reviewToggle: (button: PartsButton, reviewed: Bool)?
+    private var accessory: (key: AnyHashable, view: NSView)?
 
-    func setReviewAction(_ action: ReviewAction?) {
-        if let action, let reviewToggle, reviewToggle.reviewed == action.isReviewed {
-            reviewToggle.button.onClick = action.toggle
-            actionsStack.isHidden = false
+    func setAccessory(_ next: Accessory?) {
+        guard let next else {
+            accessory?.view.removeFromSuperview()
+            accessory = nil
             return
         }
-        reviewToggle?.button.removeFromSuperview()
-        reviewToggle = nil
-        guard let action else { return }
-        let button = ReviewedHunksBarView.makeHunkToggleButton(isReviewed: action.isReviewed, onToggle: action.toggle)
-        actionsStack.insertArrangedSubview(button, at: 0)
+        let reusable = accessory?.key == next.reuseKey ? accessory?.view : nil
+        let view = next.view(reusable)
+        if view !== accessory?.view {
+            accessory?.view.removeFromSuperview()
+            actionsStack.insertArrangedSubview(view, at: 0)
+        }
+        accessory = (next.reuseKey, view)
         actionsStack.isHidden = false
-        reviewToggle = (button, action.isReviewed)
     }
 
     var onStage: (() -> Void)?

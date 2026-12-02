@@ -22,7 +22,7 @@ struct AgentMonitorEnvironment {
     var orcaSessions: @Sendable ([URL]) async -> [OrcaSession] = Self.readOrcaSessions
     /// Orca's CLI is asked only while the app runs (it never starts the Orca runtime).
     var orcaRunning: () -> Bool = {
-        !NSRunningApplication.runningApplications(withBundleIdentifier: BrandMarks.orca).isEmpty
+        !NSRunningApplication.runningApplications(withBundleIdentifier: AgentMonitor.orcaBundleID).isEmpty
     }
     var defaults: UserDefaults = Preference.store
     var home: URL = FileManager.default.homeDirectoryForCurrentUser

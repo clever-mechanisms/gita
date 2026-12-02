@@ -39,6 +39,7 @@ import GitaCore
         return CommitBucketPlanner.synthesizedDiff(for: bucket, in: plan)
     }
 
+    private let defaults: UserDefaults
     private let git: GitService
     private let agent: AgentTool?
     private let executor: CommitBucketExecutor
@@ -49,11 +50,12 @@ import GitaCore
     private var generation = UUID()
     private var selectionKey = ""
     private var preferredBucketIndex: Int {
-        get { UserDefaults.standard.integer(forKey: selectionKey) }
-        set { UserDefaults.standard.set(newValue, forKey: selectionKey) }
+        get { defaults.integer(forKey: selectionKey) }
+        set { defaults.set(newValue, forKey: selectionKey) }
     }
 
-    init(gitService: GitService, agent: AgentTool? = nil) {
+    init(gitService: GitService, agent: AgentTool? = nil, defaults: UserDefaults = RepositoryToolDefaults.store) {
+        self.defaults = defaults
         git = gitService
         self.agent = agent
         executor = CommitBucketExecutor(gitService: gitService)
@@ -70,13 +72,13 @@ import GitaCore
             guard let self else { return }
             switch result {
             case .success(let (loaded, path)):
-                selectionKey = "Gita.CommitBucketsWindow.selection." + path
+                selectionKey = RepositoryToolDefaults.bucketSelectionPrefix + path
                 plan = Self.restoringBuckets(from: previous, in: loaded)
                 undoStack.removeAll()
                 selectedBucket =
                     plan.buckets.indices.contains(preferredBucketIndex)
                     ? plan.buckets[preferredBucketIndex].id : plan.buckets.first?.id
-                let savedItem = UserDefaults.standard.string(forKey: selectionKey + ".item")
+                let savedItem = defaults.string(forKey: selectionKey + ".item")
                 selectedItem = plan.items.first { $0.id == savedItem }?.id
                 finish(.editing)
             case .failure(let error): finish(.failed(message: error.localizedDescription, canRetryCommit: false))
@@ -103,7 +105,7 @@ import GitaCore
         guard let index = plan.buckets.firstIndex(where: { $0.id == id }) else { return }
         if !selectionKey.isEmpty {
             if preferredBucketIndex != index { preferredBucketIndex = index }
-            UserDefaults.standard.removeObject(forKey: selectionKey + ".item")
+            defaults.removeObject(forKey: selectionKey + ".item")
         }
         if selectedBucket != id { messageBucket = nil }
         selectedBucket = id
@@ -113,7 +115,7 @@ import GitaCore
 
     func selectItem(_ id: String) {
         guard plan.items.contains(where: { $0.id == id }) else { return }
-        if !selectionKey.isEmpty { UserDefaults.standard.set(id, forKey: selectionKey + ".item") }
+        if !selectionKey.isEmpty { defaults.set(id, forKey: selectionKey + ".item") }
         selectedItem = id
         onChange?()
     }
