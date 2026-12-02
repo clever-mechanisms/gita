@@ -116,9 +116,6 @@ extension RepositoryViewController {
     private func refreshAmendChangesView(selectStagedIfEmpty: Bool) {
         guard isShowingLocalChanges else { return }
         let changes = model.snapshot?.changes ?? []
-        renderedChanges = changes
-        renderedAmendStaging = model.amendStaging
-        hasRenderedChanges = true
         filePane.showChanges(changes, amendStaging: model.amendStaging)
         if selectStagedIfEmpty, model.selectedFile == nil, !model.amendStaging.files.isEmpty {
             model.staged = true
@@ -159,6 +156,6 @@ extension RepositoryViewController {
         amend.hasDestructiveAction = true
         amend.keyEquivalent = ""
         alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\u{1b}"
-        model.alerts.confirm(alert, on: view.window, onConfirm: commit)
+        alerts.confirm(alert, on: view.window, onConfirm: commit)
     }
 }

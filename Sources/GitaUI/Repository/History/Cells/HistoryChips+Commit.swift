@@ -3,8 +3,7 @@ import GitaCore
 
 /// The Status column's chips for one commit, in order: "Not pushed", an open pull request, CI, deployment and
 /// agents; newest provider facts first within each kind.
-@MainActor
-enum HistoryChips {
+extension HistoryChips {
     struct Input {
         var items: [ProviderItem]
         var agents: [AgentSession]

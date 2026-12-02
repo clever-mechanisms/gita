@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import GitaCore
 
 @MainActor
@@ -8,6 +8,7 @@ final class WorkspaceCommandCenterPresenter {
 
     private(set) var repositories: [WorkspaceRepository]
     private var reports: [URL: [ProviderReport]]
+    private(set) var tabColor: (String) -> NSColor?
     private let defaults: UserDefaults
     private static let tabKey = "controlPlane.workspace.lastTab"
     private(set) var open: @MainActor (URL) -> Void
@@ -29,11 +30,12 @@ final class WorkspaceCommandCenterPresenter {
 
     init(
         repositories: [WorkspaceRepository], reports: [URL: [ProviderReport]],
-        defaults: UserDefaults = Preference.store,
+        defaults: UserDefaults = Preference.store, tabColor: @escaping (String) -> NSColor? = { _ in nil },
         open: @escaping @MainActor (URL) -> Void
     ) {
         self.repositories = repositories
         self.reports = reports
+        self.tabColor = tabColor
         self.defaults = defaults
         self.open = open
         selected = Set(repositories.map(\.id))
@@ -62,7 +64,8 @@ final class WorkspaceCommandCenterPresenter {
     }
 
     func update(
-        repositories: [WorkspaceRepository], reports: [URL: [ProviderReport]], open: @escaping @MainActor (URL) -> Void
+        repositories: [WorkspaceRepository], reports: [URL: [ProviderReport]], tabColor: @escaping (String) -> NSColor?,
+        open: @escaping @MainActor (URL) -> Void
     ) {
         if self.repositories != repositories {
             cancelAll()
@@ -71,6 +74,7 @@ final class WorkspaceCommandCenterPresenter {
             self.repositories = repositories
         }
         self.reports = reports
+        self.tabColor = tabColor
         self.open = open
         timelineTask?.cancel()
         timeline = .idle

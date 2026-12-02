@@ -77,26 +77,22 @@ final class AppModel {
     /// `refresh()` was called while a read or a mutation ran: the refresh starts once that ends, however it ends.
     var pendingRefresh = false
     let scheduler = ProviderRefreshScheduler()
-    lazy var notificationTracker = ProviderNotificationTracker(viewerLogin: { [weak self] in
-        self?.providers.viewerLogin
-    })
+    lazy var providerEvents = dependencies.makeProviderEvents { [weak self] in self?.providers.viewerLogin }
     let providerService: ProviderService
-    let alerts: AlertPresenter
+    let errorReporter: any ModelErrorReporting
     let dependencies: AppModelDependencies
     private var preferenceObserver: NSObjectProtocol?
     var branchFiltersObserver: NSObjectProtocol?
     private static let debounceDelay = Duration.milliseconds(600)
 
-    /// `providers` runs the provider CLIs and `alerts` shows failures; `dependencies` holds the rest of what the model
-    /// reaches outside its repository. Tests pass recording ones.
     init(
-        defaults: UserDefaults = AppEnvironment.current.defaults, providers: ProviderService = ProviderService(),
-        alerts: AlertPresenter = .shared, dependencies: AppModelDependencies = .standard
+        defaults: UserDefaults, providers: ProviderService, errorReporter: any ModelErrorReporting,
+        dependencies: AppModelDependencies
     ) {
         self.defaults = defaults
         diffOptions = DiffOptions(ignoreWhitespace: DiffPreference.ignoreWhitespace(defaults))
         providerService = providers
-        self.alerts = alerts
+        self.errorReporter = errorReporter
         self.dependencies = dependencies
         draftController = CommitDraftController(openDraft: dependencies.openCommitDraft)
         draftController.onTextChange = { [weak self] in self?.emit(.commitDraft) }
@@ -144,7 +140,7 @@ final class AppModel {
     }
 
     /// Shown as a sheet on the repository window, else app-modal: a failure is never only a status line.
-    func showError(_ title: String, _ message: String) { alerts.showError(title, message) }
+    func showError(_ title: String, _ message: String) { errorReporter.showError(title, message) }
 
     /// Where the recently opened repositories are kept: each workspace has its own list (`Workspace.recentKey`).
     var recentKey = Preference.recentRepositories.rawValue
@@ -181,7 +177,7 @@ final class AppModel {
     /// Starts the repository's timers (and, unless told otherwise, opens `--repository` or the most recent one).
     func start(openInitialRepository: Bool = true) {
         if openInitialRepository,
-            let url = AppEnvironment.current.commandLineRepository ?? recent.first.map(URL.init(fileURLWithPath:))
+            let url = dependencies.commandLineRepository() ?? recent.first.map(URL.init(fileURLWithPath:))
         {
             open(url)
         }
@@ -206,7 +202,7 @@ final class AppModel {
         replaceWatcher(nil)
         snapshot = nil
         providers.reset()
-        notificationTracker.reset()
+        providerEvents.reset(nil)
         branchFilters = BranchFilters()
         highlightedAuthor = nil
         root = url.standardizedFileURL

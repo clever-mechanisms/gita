@@ -2,7 +2,8 @@ import AppKit
 import GitaCore
 
 /// The words, glyphs and colours of provider facts, shared by the chips, the Commit tab and the provider lists.
-extension HistoryChips {
+@MainActor
+enum HistoryChips {
     static func pullRequestLabel(_ pr: PullRequestSummary) -> String {
         switch pr.lifecycle {
         case .merged:

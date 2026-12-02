@@ -153,7 +153,9 @@ final class WorkspaceLockstepTabView: NSView, NSTextFieldDelegate {
         check.state = presenter.selected.contains(repo.id) ? .on : .off
         ControlPlaneViews.identify(check, "workspace.lockstep.select", String(localized: "Select \(repo.name)"))
         let group = Deck.caption(repo.groupName ?? "")
-        let views: [NSView] = [check, ControlPlaneViews.repoLabel(repo), group, Deck.spacer()]
+        let views: [NSView] = [
+            check, ControlPlaneViews.repoLabel(repo, tabColor: presenter.tabColor), group, Deck.spacer(),
+        ]
         if let badge = badges[repo.id] {
             let pill = ControlPlaneBadge(
                 badge.1, symbol: badge.0, fill: badge.2.withAlphaComponent(0.12),

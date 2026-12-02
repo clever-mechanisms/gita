@@ -32,15 +32,14 @@ final class TerminalPanelView: NSView {
     /// True while the app itself shows, hides or places the panel: those resizes are not the user's.
     var isPlacing = false
     /// Builds a terminal; tests replace it so nothing runs.
-    var makeTerminal: (URL, TerminalSession.Launch) -> TerminalView = { directory, launch in
-        TerminalView(session: TerminalSession(directory: directory, launch: launch))
-    }
+    var makeTerminal: (URL, TerminalSession.Launch) -> TerminalView
 
     private let tabRow = Deck.hstack([], spacing: 2)
     private let host = NSView()
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
+    init(makeTerminal: @escaping (URL, TerminalSession.Launch) -> TerminalView) {
+        self.makeTerminal = makeTerminal
+        super.init(frame: .zero)
         let add = PartsButton(
             [.symbol("plus", color: Theme.secondaryText, size: 12)], accessibility: String(localized: "New Terminal")
         ) { [weak self] in self?.openShell() }
@@ -78,7 +77,8 @@ final class TerminalPanelView: NSView {
         let terminal = makeTerminal(directory, launch)
         let entry = Entry(id: UUID(), terminal: terminal, title: Self.title(directory, launch: launch))
         entries.append(entry)
-        terminal.session.onTitle = { [weak self] title in self?.retitle(entry.id, title) }
+        let id = entry.id
+        terminal.session.onTitle = { [weak self] title in self?.retitle(id, title) }
         Deck.pin(terminal, in: host)
         onVisibilityChange?(true)
         select(entry.id)

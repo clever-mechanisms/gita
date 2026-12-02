@@ -45,7 +45,8 @@ final class WorkspaceTimelineTabView: NSView {
                 rows.message(
                     String(localized: "No events match this filter."), symbol: "line.3.horizontal.decrease.circle")
             } else {
-                rows.show(count: values.count) { Self.row(values[$0]) }
+                let tabColor = presenter.tabColor
+                rows.show(count: values.count) { Self.row(values[$0], tabColor: tabColor) }
             }
         }
     }
@@ -61,7 +62,7 @@ final class WorkspaceTimelineTabView: NSView {
         }
     }
 
-    private static func row(_ event: WorkspaceTimelineEvent) -> NSView {
+    private static func row(_ event: WorkspaceTimelineEvent, tabColor: (String) -> NSColor?) -> NSView {
         let symbol: String
         let label: String
         switch event.kind {
@@ -77,7 +78,7 @@ final class WorkspaceTimelineTabView: NSView {
             fill: stateColor.withAlphaComponent(0.12), text: stateColor,
             border: stateColor.withAlphaComponent(0.32))
         let info = Deck.hstack([
-            ControlPlaneViews.repoLabel(event.repository), Deck.caption(label), state,
+            ControlPlaneViews.repoLabel(event.repository, tabColor: tabColor), Deck.caption(label), state,
             Deck.label(
                 [event.branch, event.commitSHA.map { String($0.prefix(8)) }].compactMap { $0 }.joined(separator: " · "),
                 font: Theme.mono, color: Theme.secondaryText),

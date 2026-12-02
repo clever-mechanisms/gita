@@ -55,21 +55,10 @@ extension RepositoryViewController {
     private func nextHistoryList(_ mode: HistoryMode) -> HistoryListState {
         let commits = model.displayedCommits
         let remoteNames = Set((model.snapshot?.references ?? []).filter { $0.kind == .remote }.map(\.name))
-        // Search omits ancestors; connecting edges would imply false ancestry.
-        let graphs: [GraphRow] =
-            if mode.isSearch {
-                commits.map { _ in GraphRow(lane: 0, color: 0, incoming: [], outgoing: []) }
-            } else if model.inlineAuthor != nil {
-                model.inlineAuthorGraph
-            } else if model.focusedReference != nil {
-                model.focusedGraph
-            } else {
-                model.graph
-            }
         return HistoryListState(
             signature: .init(
                 mode: mode, head: model.snapshot?.head, remoteNames: remoteNames, squashRevision: model.squashRevision),
-            commits: commits, graphs: graphs)
+            commits: commits, graphs: model.graphState.layout.rows(for: mode, commits: commits, model: model))
     }
 
     /// The header names what the list shows; its tooltip names what the graph leaves out.

@@ -50,7 +50,7 @@ final class TerminalSession {
     /// The program set the terminal's title.
     var onTitle: ((String) -> Void)?
     /// Removes a script the session closed before running (a running script removes itself).
-    var discardScript: (URL) -> Void = { ReviewScripts.discard($0) }
+    var discardScript: (URL) -> Void
 
     private var launch: Launch
     private let spawn: Spawn
@@ -64,10 +64,12 @@ final class TerminalSession {
     private(set) var pageIsReady = false
 
     init(
-        directory: URL, launch: Launch = .shell, spawn: @escaping Spawn = spawnPseudoTerminal,
+        directory: URL, launch: Launch = .shell, discardScript: @escaping (URL) -> Void,
+        spawn: @escaping Spawn = spawnPseudoTerminal,
         hop: @escaping Hop = mainQueue,
         makeCommand: @escaping (Launch, URL) -> PseudoTerminal.Command = { command($0, in: $1) }
     ) {
+        self.discardScript = discardScript
         self.directory = directory
         self.launch = launch
         self.spawn = spawn

@@ -79,7 +79,7 @@ extension AppModel {
     func performRolloutAction(
         _ action: VercelActionService.RolloutAction, rollout: VercelSignals.Rollout, target: VercelActionTarget
     ) {
-        let title = VercelSignalText.rolloutVerb(action)
+        let title = dependencies.rolloutTitle(action)
         let actions = dependencies.vercelActions
         run(title, detail: rollout.canaryHost ?? "", target: target) {
             await actions.perform(action, rollout: rollout, root: target.root, scope: target.scope)
@@ -87,7 +87,7 @@ extension AppModel {
     }
 
     func performVercelAction(_ action: VercelActionService.Action, item: ProviderItem, target: VercelActionTarget) {
-        let title = VercelActions.actionTitle(action)
+        let title = dependencies.deploymentTitle(action)
         let actions = dependencies.vercelActions
         run(title, detail: item.url?.host ?? item.title, target: target) {
             await actions.perform(action, item: item, root: target.root)
@@ -131,7 +131,7 @@ extension AppModel {
         for alert in alerts {
             log(
                 String(localized: "Vercel alert"),
-                [VercelSignalText.alertType(alert.type), alert.title].compactMap { $0 }.joined(separator: " · "),
+                [dependencies.alertTypeTitle(alert.type), alert.title].compactMap { $0 }.joined(separator: " · "),
                 failed: true)
             let notify = dependencies.notifyVercelAlert
             Task { await notify(alert, root, dashboard) }

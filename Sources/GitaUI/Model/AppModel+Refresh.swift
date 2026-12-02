@@ -219,7 +219,7 @@ extension AppModel {
         providers.cancelFastReads()
         providers.reports.removeAll { $0.provider == .github }
         providers.details.remove(provider: .github)
-        notificationTracker.reset(provider: .github)
+        providerEvents.reset(.github)
     }
 
     private func apply(_ plan: RefreshPlan, previousFile: String?) {

@@ -53,6 +53,7 @@ final class FilePaneView: NSView {
     let narrativePresenter = NarrativeOrderPresenter(mode: .pathTree)
     let narrativeHeaders = Deck.vstack([], spacing: 0)
     var orderMode: FileOrderMode = .pathTree
+    private var hasShownChanges = false
     var rawChanges: [FileChange] = []
     var rawAmendStaging = AmendStaging.off
     var rawCommitFiles: [FileChange] = []
@@ -229,7 +230,13 @@ final class FilePaneView: NSView {
     }
 
     /// Local Changes' rows: conflicts and unstaged files above, staged files below.
+    func showChangesIfNeeded(_ changes: [FileChange], amendStaging: AmendStaging) {
+        guard !hasShownChanges || changes != rawChanges || amendStaging != rawAmendStaging else { return }
+        showChanges(changes, amendStaging: amendStaging)
+    }
+
     func showChanges(_ changes: [FileChange], amendStaging: AmendStaging = .off) {
+        hasShownChanges = true
         rawChanges = changes
         rawAmendStaging = amendStaging
         let orderedUnstaged = ordered(changes.filter { $0.isConflict || $0.isUnstaged })

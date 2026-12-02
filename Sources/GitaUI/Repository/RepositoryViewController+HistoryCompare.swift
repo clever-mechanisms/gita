@@ -104,12 +104,7 @@ extension RepositoryViewController {
             DispatchQueue.main.async { [weak self] in self?.filePane.positionChangesSplit() }
         }
         let changes = model.snapshot?.changes ?? []
-        if !hasRenderedChanges || renderedChanges != changes || renderedAmendStaging != model.amendStaging {
-            hasRenderedChanges = true
-            renderedChanges = changes
-            renderedAmendStaging = model.amendStaging
-            filePane.showChanges(changes, amendStaging: model.amendStaging)
-        }
+        filePane.showChangesIfNeeded(changes, amendStaging: model.amendStaging)
         updateCleanTreeContext()
         filePane.select(path: model.selectedFile?.path, staged: model.staged)
         filePane.updateStageButtons()

@@ -164,11 +164,6 @@ extension AppModel {
         }
     }
 
-    func applyReference(_ action: ReferenceReviewAction, using expectedService: GitService) async throws {
-        try requireIdle(expectedService, reopen: .referenceAction)
-        try await reviewed(action.localizedTitle, using: expectedService) { try await action.apply(with: $0) }
-    }
-
     func applyInteractiveRebase(
         _ expected: GitInteractiveRebasePlan, steps: [GitRebaseStep], using expectedService: GitService
     ) async throws {
@@ -188,8 +183,7 @@ extension AppModel {
     }
 
     func applyReset(_ expected: GitResetPreview, mode: GitResetMode, using expectedService: GitService) async throws {
-        try requireIdle(expectedService, reopen: .action)
-        try await reviewed(String(localized: "Reset branch"), using: expectedService) { service in
+        try await applyReviewed(String(localized: "Reset branch"), using: expectedService, reopen: .action) { service in
             try await service.reset(expected, mode: mode)
         }
         if mode != .hard {
@@ -198,15 +192,12 @@ extension AppModel {
         }
     }
 
-    func applyRemote(_ action: RemoteManagementAction, using expectedService: GitService) async throws {
-        try requireIdle(expectedService, reopen: .action)
-        try await reviewed(action.localizedTitle, using: expectedService) { try await action.apply(with: $0) }
-    }
-
-    /// A reviewed mutation: logged with `title`, its error thrown back to the review sheet that shows it.
-    private func reviewed(
-        _ title: String, using service: GitService, operation: (GitService) async throws -> Void
+    /// Runs a reviewed write only on the service it was reviewed for, and reports errors to the sheet.
+    func applyReviewed(
+        _ title: String, using service: GitService, reopen review: StaleStateError.Review,
+        operation: (GitService) async throws -> Void
     ) async throws {
+        try requireIdle(service, reopen: review)
         let current = beginMutation(String(localized: "\(title)…"))
         var outcome = MutationResult.Outcome.failed
         defer { endMutation(current, title, outcome) }
@@ -217,54 +208,6 @@ extension AppModel {
         } catch {
             log(title, error.localizedDescription, failed: true)
             throw error
-        }
-    }
-}
-
-extension ReferenceReviewAction {
-    var localizedTitle: String {
-        switch self {
-        case .renameBranch: String(localized: "Rename branch")
-        case .deleteBranch: String(localized: "Delete local branch")
-        case .setUpstream(_, let upstream):
-            if upstream == nil { String(localized: "Unset upstream") } else { String(localized: "Set upstream") }
-        case .createTag: String(localized: "Create tag")
-        case .deleteTag: String(localized: "Delete local tag")
-        }
-    }
-
-    @MainActor func apply(with service: GitService) async throws {
-        switch self {
-        case .renameBranch(let expected, let name): try await service.renameBranch(expected, to: name)
-        case .deleteBranch(let expected): try await service.deleteMergedBranch(expected)
-        case .setUpstream(let expected, let upstream): try await service.setUpstream(expected, to: upstream)
-        case .createTag(let name, let commitID, let annotation, let pushToAllRemotes):
-            try await service.createTag(
-                name: name, commitID: commitID, annotation: annotation, pushToAllRemotes: pushToAllRemotes)
-        case .deleteTag(let expected, let deleteFromAllRemotes):
-            try await service.deleteTag(expected, deleteFromAllRemotes: deleteFromAllRemotes)
-        }
-    }
-}
-
-extension RemoteManagementAction {
-    var localizedTitle: String {
-        switch self {
-        case .add: String(localized: "Add remote")
-        case .setURL: String(localized: "Edit remote URL")
-        case .rename: String(localized: "Rename remote")
-        case .remove: String(localized: "Remove remote")
-        case .fetch: String(localized: "Fetch remote")
-        }
-    }
-
-    @MainActor func apply(with service: GitService) async throws {
-        switch self {
-        case .add(let name, let url): try await service.addRemote(name: name, url: url)
-        case .setURL(let expected, let url): try await service.setRemoteURL(expected, url: url)
-        case .rename(let expected, let name): try await service.renameRemote(expected, to: name)
-        case .remove(let expected): try await service.removeRemote(expected)
-        case .fetch(let expected): try await service.fetchRemote(expected)
         }
     }
 }

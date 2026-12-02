@@ -13,7 +13,7 @@ struct ReferenceMenuBuilder {
     var productionBranch: String?
     /// The commits a tag can be created on (the shown list, then every loaded commit).
     var commits: [GitCommit]
-    weak var commands: (any RepositoryCommands)?
+    weak var commands: (any ReferenceMenuCommands)?
     /// Receives the selector items (Rename, Set Upstream, Delete, Manage Remotes).
     weak var target: AnyObject?
     var actions: ReferenceMenuActions

@@ -33,38 +33,25 @@ public final class ControlPlaneFacade {
         sheet.present(on: parent)
     }
 
-    @discardableResult public func showWorkspaceCommandCenter(
+    @discardableResult func showWorkspaceCommandCenter(
         workspaceTitle: String, repositories: [WorkspaceRepository],
-        providerReports: [URL: [ProviderReport]], onOpenRepository: @escaping @MainActor (URL) -> Void
+        providerReports: [URL: [ProviderReport]], tabColor: @escaping (String) -> NSColor?,
+        onOpenRepository: @escaping @MainActor (URL) -> Void
     ) -> NSWindowController {
         let controller: WorkspaceCommandCenterWindowController
         if let commandCenter {
             controller = commandCenter
             controller.window?.subtitle = workspaceTitle
-            controller.presenter.update(repositories: repositories, reports: providerReports, open: onOpenRepository)
+            controller.presenter.update(
+                repositories: repositories, reports: providerReports, tabColor: tabColor, open: onOpenRepository)
         } else {
             let presenter = WorkspaceCommandCenterPresenter(
-                repositories: repositories, reports: providerReports, open: onOpenRepository)
+                repositories: repositories, reports: providerReports, tabColor: tabColor, open: onOpenRepository)
             controller = WorkspaceCommandCenterWindowController(title: workspaceTitle, presenter: presenter)
             commandCenter = controller
         }
         controller.showWindow(nil)
         controller.window?.makeKeyAndOrderFront(nil)
         return controller
-    }
-
-    static func repositories(
-        for workspace: Workspace, session: RepositoryTabSession? = nil,
-        defaults: UserDefaults = Preference.store
-    ) -> [WorkspaceRepository] {
-        let tabs =
-            session ?? RepositoryTabSession.restore(from: defaults, key: workspace.sessionKey) ?? RepositoryTabSession()
-        let groups = tabs.tabGroups
-        return tabs.repositories.enumerated().map { index, root in
-            let group = groups.first { $0.members.contains(root) }?.group
-            return WorkspaceRepository(
-                root: root, colorIndex: index,
-                tabColorRawValue: (tabs.color(for: root) ?? group?.color)?.rawValue, groupName: group?.name)
-        }
     }
 }

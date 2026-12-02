@@ -9,7 +9,7 @@ extension RepositoryViewController {
         else { return false }
         let paths = selectedPaths.isEmpty ? selectedLocalChangePaths() : selectedPaths
         CreateStashSheet.present(
-            on: window, alerts: alerts ?? model.alerts, changes: snapshot.changes, selectedPaths: paths,
+            on: window, alerts: alerts ?? self.alerts, changes: snapshot.changes, selectedPaths: paths,
             execute: { request in try await service.createStash(request) },
             completion: { [weak self] created in
                 if created { self?.model.refresh() }

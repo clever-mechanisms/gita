@@ -177,12 +177,7 @@ extension AppModel {
             announceNewVercelAlerts(report)
         }
         if let snapshot {
-            let destinations = notificationTracker.observe(
-                report, snapshot: snapshot, scanStartedAt: scanStartedAt ?? report.checkedAt)
-            if !destinations.isEmpty {
-                let notify = dependencies.notifyProvider
-                Task { for destination in destinations { await notify(destination) } }
-            }
+            providerEvents.observe(report, snapshot, scanStartedAt ?? report.checkedAt)
         }
         guard changed else {
             if isMenuVisible || section == .agents || section == .connections { emit(.providers) }
