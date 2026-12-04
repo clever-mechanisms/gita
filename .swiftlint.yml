@@ -144,3 +144,16 @@ custom_rules:
     regex: 'DispatchQueue\.main\.sync\b'
     message: "Never block on the main queue; use async or MainActor."
     severity: error
+  no_appkit_in_core:
+    name: "No UI frameworks in Core"
+    regex: '^import (AppKit|Cocoa|SwiftUI)\b'
+    included: ['^Sources/GitaCore/', '^Sources/GitaAgentHelper/']
+    message: "GitaCore and GitaAgentHelper must stay UI-free (no AppKit/Cocoa/SwiftUI)."
+    severity: error
+  no_shell_command_request:
+    name: "No shell CommandRequest"
+    regex: 'CommandRequest\([^)]*executable:\s*"(?:/bin/|/usr/bin/)?(?:sh|zsh|bash|dash|ksh|fish|csh|tcsh)"'
+    included: ['^Sources/']
+    excluded: ['Sources/GitaCore/Providers/GitHub/Accounts/GitHubAccountCommand.swift']
+    message: "Commands are argv, never a shell line (only GitHubAccountCommand's constant gita-gh script is allowed)."
+    severity: error

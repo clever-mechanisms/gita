@@ -15,11 +15,14 @@ struct HistoryPowerUITests {
         GitCommit(id: id, parents: [], subject: subject, author: "Ada", date: Date())
     }
 
-    private static func waitUntil(_ condition: () async -> Bool) async throws {
+    private static func waitUntil(
+        sourceLocation: SourceLocation = #_sourceLocation, _ condition: () async -> Bool
+    ) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while await !condition(), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }
+        #expect(await condition(), "Timed out waiting for async UI state", sourceLocation: sourceLocation)
     }
 
     @Test func reflogActionBadges() {

@@ -37,14 +37,24 @@ SWIFT_PATHS=(Package.swift Sources Tests Tools/QualityMetrics/Package.swift Tool
 format_check() { swift format lint --strict --recursive --parallel "${SWIFT_PATHS[@]}"; }
 lint() { swiftlint lint --strict --quiet; }
 secrets() { python3 scripts/secret-scan.py; }
+policy_check() { python3 scripts/policy_check.py; }
 strings_check() { scripts/strings.sh check --source; }
 script_tests() { python3 -m unittest discover -s scripts/tests 2>&1 | tail -3; [[ ${PIPESTATUS[0]} -eq 0 ]]; }
 
 tests_with_coverage() {
   rm -f "$OUT/lcov.info"
+  local head_before status_before head_after status_after
+  head_before=$(git rev-parse HEAD 2>/dev/null || true)
+  status_before=$(git status --porcelain 2>/dev/null || true)
   swift test --no-parallel --enable-code-coverage -Xswiftc -warnings-as-errors 2>&1 \
     | tee "$OUT/test.log" | { grep -E '✘|error:|Test run with' || true; }
   [[ ${PIPESTATUS[0]} -eq 0 ]] || return 1
+  head_after=$(git rev-parse HEAD 2>/dev/null || true)
+  status_after=$(git status --porcelain 2>/dev/null || true)
+  if [[ "$head_before" != "$head_after" || "$status_before" != "$status_after" ]]; then
+    printf 'Tests mutated the real repository (HEAD or working tree changed during swift test).\n' >&2
+    return 1
+  fi
   local bin profile objects=()
   bin=$(swift build --show-bin-path)
   profile=$(dirname "$(swift test --show-codecov-path)")/default.profdata
@@ -100,6 +110,7 @@ duplication() { npx --yes jscpd@4.0.5 --config .jscpd.json; }
 step "Format (swift format)" format_check
 step "Lint (SwiftLint)" lint
 step "Secrets and Keychain" secrets
+step "Policy checks (argv, licenses, boundaries, lifecycles)" policy_check
 step "String catalogs" strings_check
 step "Script tests (catalog tooling)" script_tests
 if [[ $RUN_TESTS == 1 ]]; then

@@ -112,21 +112,11 @@ scripts/sonar.sh           # the same analyses, uploaded to SonarQube (needs a l
 ```
 
 Integration tests create real, disposable Git repositories in a temporary directory; they never touch your own
-repositories. The gate thresholds are listed in [CONTRIBUTING.md](CONTRIBUTING.md#quality-gate).
+repositories. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and quality-gate tooling.
 
 ## Layout
 
-| Path | Contents |
-| --- | --- |
-| `Sources/GitaCore` | No AppKit. `Git/` (the `git` CLI: history, working tree, references, remotes, reset, rebase, diff), `Providers/` (GitHub, Vercel, Orca), `Agents/` (coding-agent detection, hooks, integrations), `Process/`, `Support/`, `Review/`, `Setup/`, `Tabs/`. |
-| `Sources/GitaUI` | AppKit. `App/` (delegate, menus, commands, status item), `Model/` (per-repository state), `Repository/` (the main window: history, sidebar, detail, toolbar), `CommitDetail/`, `Changes/`, `Sheets/` (review sheets), `Tabs/`, `Workspaces/`, `MenuBar/`, `Notifications/`, `Agents/`, `Settings/`, `Setup/`, `Terminal/` (the built-in terminal), `Windows/`, `Shared/` (theme, views, shared controls). |
-| `Sources/GitaApp` | The app entry point. |
-| `Sources/GitaAgentHelper` | `gita-agent`, the hook helper agent CLIs call. |
-| `Tests/` | `GitaCoreTests` and `GitaUITests`, mirroring the source folders. |
-| `Resources/` | String catalogs, plurals, the app icon (`AppIcon.icns`, rebuilt from the Gitā icon kit by `scripts/artwork.swift`; the build also compiles it into `Assets.car`), bundled fonts, agent logos, review skills, the README media (`README/`) and the built-in terminal's page (`Terminal/`, with xterm.js). |
-| `Config/` | Product settings (bundle id, version, URL scheme). |
-| `scripts/` | Build, install, test, localization and quality tooling. |
-| `Tools/QualityMetrics` | The complexity, Halstead, CRAP and file-size checker used by the gate. |
+See [Package.swift](Package.swift) for module targets and [scripts/architecture.py](scripts/architecture.py) for enforced domain boundaries.
 
 ## Review skills
 

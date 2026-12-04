@@ -101,6 +101,32 @@ private struct RemoteCheckFixture {
 
 @Suite(.serialized)
 struct GitRemoteCheckTests {
+    @Test func backgroundFetchUsesAllSafetyFlagsAndExplicitRefspec() async throws {
+        let spy = SpyCommandRunner { request in
+            if request.arguments.contains("get-url") {
+                return CommandResult(
+                    stdout: Data("https://example.invalid/repo.git\n".utf8), stderr: Data(), exitCode: 0)
+            }
+            if request.arguments.contains("rev-parse") {
+                return CommandResult(stdout: Data("/tmp/repo\n".utf8), stderr: Data(), exitCode: 0)
+            }
+            return CommandResult(stdout: Data(), stderr: Data(), exitCode: 0)
+        }
+        let service = GitService(root: URL(fileURLWithPath: "/tmp/repo"), runner: spy)
+        try await service.backgroundFetch(remote: "origin")
+        let fetch = try #require(await spy.requests.first { $0.arguments.contains("fetch") })
+        #expect(fetch.environment == .gitBackground)
+        let requiredFlags =
+            GitArguments.transportAllowList + GitArguments.noHooks + [
+                "--atomic", "--no-tags", "--no-recurse-submodules", "--no-prune", "--no-prune-tags",
+                "--no-write-fetch-head", "--no-auto-maintenance", "--no-write-commit-graph", "--quiet", "--refmap=",
+            ]
+        for flag in requiredFlags {
+            #expect(fetch.arguments.contains(flag))
+        }
+        #expect(fetch.arguments.suffix(3) == ["--", "origin", "+refs/heads/*:refs/remotes/origin/*"])
+    }
+
     @Test func backgroundFetchIgnoresConfiguredLocalBranchDestination() async throws {
         let fixture = try await RemoteCheckFixture()
         defer { fixture.remove() }
