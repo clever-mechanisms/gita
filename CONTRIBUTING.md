@@ -1,8 +1,8 @@
 # Contributing to Gita
 
-Thanks for helping. Gita is a native macOS app: Swift 6, AppKit, Swift Package Manager, no third-party
-package dependencies in the app. Bundled third-party resources (fonts, logos, xterm.js for the built-in terminal)
-ship unmodified with their licenses.
+Thanks for helping. Gita is a native macOS app: Swift 6, AppKit, Swift Package Manager, with
+[Sparkle 2](https://sparkle-project.org) (`GitaUI`/`GitaApp` only) as its sole third-party package dependency. Bundled
+third-party resources (fonts, logos, xterm.js for the built-in terminal) ship unmodified with their licenses.
 
 ## Setup
 
@@ -52,6 +52,7 @@ and the same limits are the SonarQube quality gate.
 | Line coverage | `swift test --enable-code-coverage` | above 80% |
 | CRAP | `Tools/QualityMetrics` | below 25 per function |
 | Dead code | Periphery (test targets excluded) | none |
+| Architecture | `scripts/architecture.py` (dependency cycles & provider independence) | none |
 | Duplicated code | jscpd | none |
 | Secrets and Keychain use | `scripts/secret-scan.py`, SwiftLint | none |
 | String catalogs | `scripts/strings.sh check --source` | valid |
